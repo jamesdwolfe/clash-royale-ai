@@ -4,6 +4,10 @@
 vision, replay-based learning, automated gameplay, and reinforcement-learning
 experiments.**
 
+![Royale Oracle terminal displaying live battle analysis and action confirmations beside Clash Royale running in MuMu](docs/images/royale-oracle-autoplay.jpg)
+
+*Live terminal analysis and action confirmations alongside a Clash Royale match in MuMu.*
+
 Royale Oracle is built with Python, PyTorch, OpenCV, ONNX Runtime and Textual. It
 reads visible game state from a local MuMu Android emulator, selects actions with
 a replay-trained policy and engineered tactical rules, and shows decisions,
