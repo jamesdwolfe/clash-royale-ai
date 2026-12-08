@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "royale-oracle"
+version = "0.1.0"
+description = "Terminal-first Clash Royale research and CUDA training tool"
+requires-python = ">=3.11"
+dependencies = [
+  "textual==8.2.8", "numpy==2.2.6",
+  "pyarrow==23.0.0", "opencv-python==4.10.0.84", "httpx==0.28.1",
+  "pillow==12.1.0", "pydantic>=2.10,<3", "torch>=2.6,<2.7",
+  "rapidocr-onnxruntime==1.2.3", "onnxruntime==1.32.0"
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.3", "fastapi==0.128.0", "uvicorn==0.40.0"]
+legacy-web = ["fastapi==0.128.0", "uvicorn==0.40.0"]
+
+[project.scripts]
+royale-oracle = "royale.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["royale*"]
+
+[tool.setuptools.package-data]
+royale = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 110

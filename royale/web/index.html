@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-token" content="__TOKEN__">
+  <meta name="theme-color" content="#101211">
+  <title>Royale Oracle | Research Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Royale Oracle home"><span class="brand-mark">O<span></span></span><span>ROYALE<span class="brand-sub">ORACLE</span></span></a>
+    <div class="workspace-chip"><span class="workspace-icon">R</span><div>Local workspace<small>Personal research</small></div><span class="muted">⌄</span></div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span> Overview <span class="nav-key">01</span></button>
+      <button class="nav-item" data-page="data"><span class="nav-icon">▱</span> Data library <span class="nav-key">02</span></button>
+      <button class="nav-item" data-page="training"><span class="nav-icon">⌁</span> Training lab <span class="nav-key">03</span></button>
+      <button class="nav-item" data-page="models"><span class="nav-icon">◇</span> Model registry <span class="nav-key">04</span></button>
+      <button class="nav-item" data-page="sessions"><span class="nav-icon">◷</span> Sessions <span class="nav-key">05</span></button>
+      <button class="nav-item" data-page="setup"><span class="nav-icon">⊞</span> Environment <span class="nav-key">06</span></button>
+    </nav>
+    <div class="sidebar-bottom"><div class="local-label"><span class="dot green"></span> LOCAL-FIRST</div><p>Your data. Your weights.<br>No external inference service.</p><div class="version">STUDIO <span>v0.1 / research baseline</span></div></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions"><span class="connection" id="connection">Connecting to local service</span><span class="shortcut">ESC to disarm</span><button class="stop-btn" data-action="stop"><span class="stop-square"></span> STOP &amp; DISARM</button></div>
+    </header>
+    <main>
+      <div class="page-heading"><div><div class="eyebrow">INDEPENDENT INTELLIGENCE / V0.1</div><h1 id="page-title">Your arena. Your intelligence.</h1><p id="page-description">From source replays to decisions. Every step, observable.</p></div><div class="heading-status"><span class="outline-badge"><span class="dot"></span> RESEARCH MODE</span><span id="local-time" class="mono muted"></span></div></div>
+      <div class="stats-grid">
+        <article class="stat"><span class="stat-label">COMPUTE <span class="mini-icon">⌘</span></span><div id="gpu-name" class="stat-value">Checking hardware</div><div class="stat-bottom"><span id="gpu-detail">CUDA diagnostics pending</span><span class="tag" id="gpu-tag">PENDING</span></div><div class="meter"><i id="gpu-meter"></i></div></article>
+        <article class="stat"><span class="stat-label">PREPARED DECISIONS <span class="mini-icon">▱</span></span><div class="stat-value"><span id="decision-count">0</span><small id="battle-count">No prepared data</small></div><div class="stat-bottom"><span id="split-summary">Battle-separated splits required</span><span class="muted">80 / 10 / 10</span></div></article>
+        <article class="stat"><span class="stat-label">POLICY CHECKPOINT <span class="mini-icon">◇</span></span><div class="stat-value" id="model-status">Not loaded</div><div class="stat-bottom"><span id="model-detail">Random initialization · own weights</span><span class="tag neutral" id="model-tag">OFFLINE</span></div></article>
+        <article class="stat"><span class="stat-label">EXECUTION <span class="mini-icon">◎</span></span><div class="stat-value" id="execution-status">Disarmed<span class="status-dot"></span></div><div class="stat-bottom"><span id="execution-detail">No touch commands enabled</span><span class="tag amber" id="execution-tag">FAIL-CLOSED</span></div></article>
+      </div>
+
+      <section class="page active" id="page-overview">
+        <div class="cockpit">
+          <div class="left-stack">
+            <article class="panel">
+              <div class="panel-heading"><h2><span class="section-number">01</span> Data &amp; training</h2><span class="panel-kicker">PIPELINE</span></div>
+              <div class="panel-body">
+                <label>Replay source</label><div class="source-mini"><span class="source-avatar">HF</span><div>Cochon123 / replays<small>MIT · personal research subset</small></div><span class="dot green"></span></div>
+                <div class="two-buttons"><button class="button secondary" data-action="download">↓ Download</button><button class="button secondary" data-action="prepare">Prepare data ↗</button></div>
+                <div class="divider"></div>
+                <label>Supported deck <span class="muted">2.6 avg.</span></label><div class="deck-grid" id="deck-grid"></div>
+                <p class="helper">Base Hog Cycle. Other decks and unsupported mechanics are quarantined.</p>
+                <div class="divider"></div>
+                <div class="field-row"><div><label for="quick-algorithm">Method</label><select id="quick-algorithm"><option value="bc">Behavior cloning</option><option value="bc_cql">BC + offline CQL</option></select></div><div><label for="quick-device">Device</label><select id="quick-device"><option value="cuda:0">CUDA · GPU 0</option><option value="cpu">CPU · smoke test</option></select></div></div>
+                <div class="training-config"><span>Batch <strong>256</strong></span><span>Steps <strong>600</strong></span><span>Seed <strong>42</strong></span></div>
+                <button class="button primary full" data-action="quick-train"><span>▷</span> Start training <span>↗</span></button>
+                <p class="helper centered" id="train-prerequisite">Prepare eligible data to begin a run.</p>
+              </div>
+            </article>
+            <article class="panel job-panel"><div class="panel-heading"><h2>Worker activity</h2><span class="dot" id="worker-dot"></span></div><div class="panel-body"><div class="job-label"><strong id="job-title">Ready when you are</strong><span id="job-percent" class="mono">IDLE</span></div><div class="meter job-meter"><i id="job-meter"></i></div><p id="job-detail" class="helper">Downloads and training run in isolated workers.</p><button id="cancel-job" class="text-button hidden" data-action="cancel">Cancel active worker</button></div></article>
+          </div>
+          <article class="panel live-panel">
+            <div class="panel-heading"><h2><span class="section-number">02</span> Live arena</h2><span class="live-badge" id="live-badge"><span class="dot"></span> DISCONNECTED</span></div>
+            <div class="viewport-toolbar"><span id="viewport-device">MuMu / no device selected</span><div><button class="icon-button" id="grid-toggle" title="Toggle calibration grid" aria-label="Toggle calibration grid">⊞</button><button class="text-button" data-action="calibrate">Calibrate ↗</button></div></div>
+            <div class="arena-container">
+              <div class="arena-grid" id="arena-grid"></div>
+              <img id="live-frame" class="hidden" alt="Live screenshot from the selected local MuMu emulator">
+              <div class="arena-empty" id="arena-empty"><div class="arena-symbol"><span></span><span></span><span></span></div><span class="eyebrow">OBSERVATION STARTS HERE</span><h3>Bring your arena online.</h3><p>Connect a local MuMu instance to see<br>the world through your agent's eyes.</p><button class="button secondary" data-action="connect-dialog">Connect emulator <span>↗</span></button><small>Live capture only. Input remains disarmed.</small></div>
+              <div class="viewport-corners"><i></i><i></i><i></i><i></i></div>
+              <div class="viewport-bottom"><span>18 × 32 <span class="muted">/ ACTION GRID</span></span><span id="frame-label">NO FRAME</span></div>
+            </div>
+            <div class="live-footer"><div><span class="dot" id="frame-dot"></span><span id="frame-age">Awaiting capture</span></div><span>VISIBLE STATE ONLY</span></div>
+          </article>
+          <div class="right-stack">
+            <article class="panel agent-panel">
+              <div class="panel-heading"><h2><span class="section-number">03</span> Agent control</h2><span class="tag amber">DRY-RUN FIRST</span></div>
+              <div class="panel-body">
+                <div class="mode-callout"><span class="shield-icon">◇</span><div><strong id="agent-state-label">Observation, before action.</strong><p>No environment inputs are enabled.</p></div></div>
+                <label for="policy-select">Frozen checkpoint</label><select id="policy-select"><option value="">No checkpoints available</option></select>
+                <button class="button secondary full mt12" data-action="load-model">Load selected policy</button>
+                <div class="two-buttons"><button class="button primary" data-action="start-agent">▷ Dry run</button><button class="button secondary" data-action="step">Single step</button></div>
+                <div class="two-buttons"><button class="button secondary" data-action="pause">Ⅱ Pause</button><button class="button arm-button" data-action="arm">◇ Arm inputs</button></div>
+                <p class="helper">Arming requires permission, fresh valid frames, and a held-out vision benchmark.</p>
+                <div class="divider"></div><label>Observed hand <span class="muted" id="hand-confidence">UNKNOWN</span></label><div class="hand-cards" id="hand-cards"></div>
+                <div class="elixir-label"><span><i class="elixir-drop"></i> OWN ELIXIR</span><strong id="elixir-value">— <span>/ 10</span></strong></div><div class="elixir-track" id="elixir-track"></div>
+                <div class="enemy-elixir"><span>Opponent elixir</span><span>Unknown · not observed</span></div>
+              </div>
+            </article>
+            <article class="panel policy-panel"><div class="panel-heading"><h2>Policy signal</h2><span class="panel-kicker">26 → 256 → 4,609</span></div><div class="panel-body"><canvas id="network-diagram" width="340" height="90" aria-label="Policy network architecture diagram, not live activations"></canvas><div class="policy-caption"><span>EVENT HISTORY</span><span>ACTOR</span></div><div id="top-actions" class="top-actions-list"><div class="empty-inline"><span>—</span> No decision yet</div></div><div class="policy-note">Raw model scores, not calibrated probabilities.</div></div></article>
+          </div>
+        </div>
+        <div class="bottom-grid">
+          <article class="panel"><div class="panel-heading"><h2>Learning curve</h2><div class="chart-legend"><span class="dot green"></span> Training loss <span class="dot purple"></span> Validation CE</div><button class="text-button" data-page="training">Open lab ↗</button></div><div class="chart-wrap"><svg id="overview-chart" viewBox="0 0 800 150" role="img" aria-label="Actual training and validation loss"></svg><p class="chart-empty hidden" id="chart-empty">No training metrics yet. Start your first run.</p></div><div class="chart-footer"><span id="chart-run">No active run</span><span id="throughput">— decisions/s</span></div></article>
+          <article class="panel"><div class="panel-heading"><h2>Event stream</h2><span class="panel-kicker">LOCAL / UTC</span></div><div class="event-stream" id="event-stream"></div></article>
+        </div>
+        <div class="research-note"><span>ⓘ</span> Source-trained research baseline. Event logs are not full battlefield state. Action agreement is not win rate.</div>
+      </section>
+
+      <section class="page" id="page-data">
+        <article class="panel"><div class="panel-heading"><h2>Source catalog</h2><span class="panel-kicker">PINNED REVISIONS · REVIEWED COMPATIBILITY</span><button class="button secondary small" data-action="import-dialog">Import local data</button></div><div class="source-table-wrap"><table><thead><tr><th>Source</th><th>Data type</th><th>License</th><th>Eligibility</th><th></th></tr></thead><tbody id="source-table"></tbody></table></div></article>
+        <div class="section-title"><h2>Prepared datasets</h2><button class="button primary small" data-action="prepare">Prepare downloaded replays ↗</button></div><div id="dataset-list" class="cards-list"></div>
+      </section>
+      <section class="page" id="page-training">
+        <div class="training-layout"><article class="panel"><div class="panel-heading"><h2>New experiment</h2><span class="tag">FROM SCRATCH</span></div><form class="panel-body" id="training-form">
+          <label for="train-dataset">Prepared dataset</label><select id="train-dataset" required></select>
+          <div class="field-row mt16"><div><label for="train-algorithm">Algorithm</label><select id="train-algorithm"><option value="bc">Behavior cloning</option><option value="bc_cql">BC + conservative offline RL</option></select></div><div><label for="train-device">Compute</label><select id="train-device"><option value="cuda:0">RTX / CUDA 0</option><option value="cpu">CPU smoke test</option></select></div></div>
+          <div class="field-row mt16"><div><label for="train-steps">Additional steps</label><input id="train-steps" type="number" min="1" max="1000000" value="600" required></div><div><label for="train-batch">Batch size</label><input id="train-batch" type="number" min="8" max="4096" value="256" required></div></div>
+          <div class="field-row mt16"><div><label for="train-seed">Random seed</label><input id="train-seed" type="number" value="42" required></div><div><label for="train-lr">Learning rate</label><input id="train-lr" type="number" step="0.00001" min="0.000001" max="0.1" value="0.0003" required></div></div>
+          <div class="field-row mt16"><div><label for="train-vram">VRAM budget</label><select id="train-vram"><option value="0.7">70% / GPU memory</option><option value="0.5">50% / shared GPU</option><option value="0.9">90% / training only</option></select></div><div><label for="train-hidden">Hidden dimensions</label><select id="train-hidden"><option>256</option><option>128</option><option>64</option><option>512</option></select></div></div>
+          <label for="train-resume" class="mt16">Resume checkpoint <span class="muted">optional</span></label><select id="train-resume"><option value="">New random initialization</option></select><p class="helper">Resume preserves optimizer and random state. Hyperparameters must match the original run.</p>
+          <button class="button primary full mt16" type="submit">Launch experiment ↗</button><p class="helper">50/50 play-wait training samples. Evaluation keeps the prepared split's actual distribution. No third-party gameplay weights.</p>
+        </form></article><div><article class="panel"><div class="panel-heading"><h2>Experiment telemetry</h2><span id="lab-status" class="tag neutral">IDLE</span></div><div class="large-chart"><svg id="lab-chart" viewBox="0 0 800 260" role="img" aria-label="Training loss history"></svg></div><div id="lab-metrics" class="metric-row"></div></article><div class="section-title"><h2>Run history</h2></div><div id="training-runs"></div></div></div>
+      </section>
+      <section class="page" id="page-models"><div class="notice"><strong>Measured, not assumed.</strong> Evaluation uses locked battle-level holdouts. Scores are action agreement, never a claimed win rate. Promotion selects a research checkpoint only.</div><div id="model-list" class="cards-list"></div></section>
+      <section class="page" id="page-sessions"><div class="notice">Proposed actions and confirmed inputs have separate records. Session exports remain quarantined until outcomes and alignment are reviewed.</div><div id="session-list" class="cards-list"></div></section>
+      <section class="page" id="page-setup"><div class="setup-grid"><article class="panel"><div class="panel-heading"><h2>Environment diagnostics</h2><span class="tag">LIVE CHECKS</span></div><div class="panel-body" id="diagnostic-list"></div></article><article class="panel"><div class="panel-heading"><h2>MuMu connection</h2><button class="text-button" data-action="discover">Discover devices ↗</button></div><form id="connect-form" class="panel-body"><label for="serial">Local ADB serial</label><input id="serial" value="127.0.0.1:16384" placeholder="127.0.0.1:16384" required><p class="helper">Example port only. Enable ADB in MuMu and select the correct instance. Only local endpoints are allowed.</p><div id="device-list"></div><button class="button primary mt16" type="submit">Connect &amp; observe ↗</button></form><div class="panel-body panel-border"><h3>Calibration profiles</h3><div id="profile-list"></div><button class="button secondary mt16" data-action="calibrate">Freeze frame &amp; calibrate</button></div></article></div><article class="panel mt20"><div class="panel-heading"><h2>Release gates</h2></div><div class="gates"><div><span class="gate-index">A</span><strong>Source training</strong><p>CUDA runs supported. Patch, coordinate audit and gameplay validity remain unverified.</p></div><div><span class="gate-index">B</span><strong>MuMu control</strong><p>Requires real labeled frames, calibration and an explicitly authorized test environment.</p></div><div><span class="gate-index">C</span><strong>Battlefield-aware policy</strong><p>Troop/HUD detection, temporal state reconstruction and verified simulation are not implemented.</p></div><div><span class="gate-index">D</span><strong>Closed-loop research</strong><p>Requires confirmed authorized match outcomes and regression-tested experience ingestion.</p></div></div></article></section>
+      <footer><span>ROYALE ORACLE <span class="muted">/ independently trained</span></span><span>Local processing <span class="footer-dot">·</span> No matchmaking automation <span class="footer-dot">·</span> Authorized environments only</span></footer>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
+  <dialog id="modal"><div class="modal-heading"><h2 id="modal-title">Dialog</h2><button class="icon-button" id="close-modal" aria-label="Close dialog">×</button></div><div id="modal-body"></div></dialog>
+  <dialog id="calibration-dialog"><div class="modal-heading"><h2>Calibrate a frozen frame</h2><button class="icon-button" id="close-calibration" aria-label="Close calibration">×</button></div><div class="calibration-layout"><div><canvas id="calibration-canvas"></canvas></div><div><p id="calibration-instruction"></p><p class="helper">Four corners clockwise: top-left, top-right, bottom-right, bottom-left. Then select opposite corners of each region.</p><div id="calibration-cards"></div><label class="check-label"><input type="checkbox" id="geometry-reviewed"> I verified the mapping and orientation.</label><button class="button secondary full" id="calibration-reset">Reset points</button><button class="button primary full mt12" id="calibration-save" disabled>Save profile</button><p class="helper">Only the four visible cards become templates. Arming remains blocked until a real held-out vision benchmark passes.</p></div></div></dialog>
+</body>
+</html>

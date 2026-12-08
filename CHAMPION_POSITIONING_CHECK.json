@@ -1,0 +1,657 @@
+{
+  "created_at": "2026-12-08T18:36:35.715377+00:00",
+  "checkpoint": "all-bc-20261208-081758-800c88/best.pt",
+  "checkpoint_sha256": "4391257da4f90c8f88a7dd25c319df343c05b1b62833c557fdfdc05a8721f186",
+  "frames": 9,
+  "all_actions_legal": true,
+  "live_inputs_sent": 0,
+  "live_win_rate": null,
+  "observations": "Historical perception predictions, not human-reviewed ground truth",
+  "timing_assumption": "Same assumed .2-second observation age; recorded input delay or .12-second default",
+  "note": "Counterfactual proposals on saved states; not alternative full battles or a win-rate test",
+  "source_sha256": {
+    "board_tactics.py": "b94b1ae49ca1cb7e6d8ae88878e7c425dc42d1821a27ff3b4df1a00a2ef61c3f",
+    "positioning.py": "4500c6880d441160c54f72c451a24fb54c1f18fb068bd34f207abaa8c1b11fad",
+    "live_policy.py": "f45f75027dc86d7b86e31bc16aafab38548adfaf0f54baa76e48af7b6e6a95ea"
+  },
+  "rows": [
+    {
+      "frame": 77,
+      "file_sha256": "55a3b1c2a5e3cc0abce8709aefb1b1c0c1053310c64f63ca5e2ba1b201fd9d65",
+      "recorded_combined": "cannon [8, 22]",
+      "legacy_single_model": "WAIT",
+      "restored_single_model": "WAIT",
+      "reason": "Save elixir for a useful play",
+      "candidates": [],
+      "inference_ms": 4.46479998936411
+    },
+    {
+      "frame": 109,
+      "file_sha256": "376bdaeec1d865b0acdb977726a02a725167c3ebf07ddb1c1d0de4871b7ee77b",
+      "recorded_combined": "knight [8, 26]",
+      "legacy_single_model": "battle-ram [3, 19]",
+      "restored_single_model": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.838788299560547,
+          "neural_log_score": -8.265146255493164,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ],
+      "inference_ms": 1.4889000012772158
+    },
+    {
+      "frame": 150,
+      "file_sha256": "e9e4a5077b4e3a8d7129bfa6edfac4f4ed80f503f77652d502856f4e3ff88980",
+      "recorded_combined": "skeletons [8, 26]",
+      "legacy_single_model": "battle-ram [3, 19]",
+      "restored_single_model": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.906522521972656,
+          "neural_log_score": -7.418468475341797,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        },
+        {
+          "action_id": 4541,
+          "card": "skeletons",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1729656982421877,
+          "neural_log_score": -7.837928771972656,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "skeletons [3, 28]"
+        },
+        {
+          "action_id": 3389,
+          "card": "minions",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1042919158935547,
+          "neural_log_score": -8.696351051330566,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "minions [3, 28]"
+        }
+      ],
+      "inference_ms": 1.9193000043742359
+    },
+    {
+      "frame": 163,
+      "file_sha256": "e48cb9978b74f99148621dd6e9897cff9822970fa656e06763fdefdae5cfedbb",
+      "recorded_combined": "musketeer [9, 20]",
+      "legacy_single_model": "battle-ram [3, 19]",
+      "restored_single_model": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.9085194396972653,
+          "neural_log_score": -7.39350700378418,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        },
+        {
+          "action_id": 3965,
+          "card": "musketeer",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.288697738647461,
+          "neural_log_score": -8.891278266906738,
+          "reason": "Cycle troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "musketeer [3, 28]"
+        },
+        {
+          "action_id": 3389,
+          "card": "minions",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1120235443115236,
+          "neural_log_score": -8.599705696105957,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "minions [3, 28]"
+        }
+      ],
+      "inference_ms": 1.9105999963358045
+    },
+    {
+      "frame": 199,
+      "file_sha256": "9f74a8faf25b79c3ccace766825fd8f943b86df501005aafa2d5a806485021a9",
+      "recorded_combined": "fireball [5, 9]",
+      "legacy_single_model": "minions [4, 18]",
+      "restored_single_model": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.9760593795776367,
+          "neural_log_score": -6.549257755279541,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ],
+      "inference_ms": 1.7380999925080687
+    },
+    {
+      "frame": 221,
+      "file_sha256": "58b5e72a582144024713c8bb153834ade3c3f9df4e005715a5e4360414786015",
+      "recorded_combined": "arrows [3, 14]",
+      "legacy_single_model": "arrows [3, 16]",
+      "restored_single_model": "arrows [3, 16]",
+      "reason": "Clear dense predicted swarm at impact",
+      "candidates": [
+        {
+          "action_id": 293,
+          "card": "arrows",
+          "tile": [
+            3,
+            16
+          ],
+          "score": 9.971948127746582,
+          "neural_log_score": -4.100648403167725,
+          "reason": "Clear dense predicted swarm at impact",
+          "action": "arrows [3, 16]"
+        },
+        {
+          "action_id": 1539,
+          "card": "cannon",
+          "tile": [
+            7,
+            21
+          ],
+          "score": 5.459121562838554,
+          "neural_log_score": -6.733452320098877,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              21.0
+            ],
+            "projected_threat": [
+              3.162728907695856,
+              21.818320382862293
+            ]
+          },
+          "action": "cannon [7, 21]"
+        },
+        {
+          "action_id": 3300,
+          "card": "minions",
+          "tile": [
+            4,
+            23
+          ],
+          "score": 5.3501004141569135,
+          "neural_log_score": -7.471216678619385,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              4.162728907695856,
+              22.818320382862293
+            ],
+            "projected_threat": [
+              3.162728907695856,
+              21.818320382862293
+            ]
+          },
+          "action": "minions [4, 23]"
+        },
+        {
+          "action_id": 3209,
+          "card": "minions",
+          "tile": [
+            3,
+            18
+          ],
+          "score": 4.856406576931477,
+          "neural_log_score": -4.540188312530518,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              3.3037259590264725,
+              18.0
+            ],
+            "projected_threat": [
+              2.3037259590264725,
+              16.962055931704462
+            ]
+          },
+          "action": "minions [3, 18]"
+        }
+      ],
+      "inference_ms": 2.349400005186908
+    },
+    {
+      "frame": 235,
+      "file_sha256": "b95a16f5b24b1fccda279a5e2a4a0247aab082ca76b13a26b281d7fa950ddd41",
+      "recorded_combined": "knight [3, 23]",
+      "legacy_single_model": "knight [8, 19]",
+      "restored_single_model": "knight [3, 19]",
+      "reason": "Defend visible archer",
+      "candidates": [
+        {
+          "action_id": 2651,
+          "card": "knight",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 5.462348139286042,
+          "neural_log_score": -5.1497650146484375,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              2.899293601512909,
+              19.37164670228958
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "knight [3, 19]"
+        },
+        {
+          "action_id": 3227,
+          "card": "minions",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 4.814212954044343,
+          "neural_log_score": -7.001454830169678,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              2.899293601512909,
+              19.37164670228958
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "minions [3, 19]"
+        },
+        {
+          "action_id": 1539,
+          "card": "cannon",
+          "tile": [
+            7,
+            21
+          ],
+          "score": 4.802954256534576,
+          "neural_log_score": -7.767188549041748,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              21.0
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "cannon [7, 21]"
+        }
+      ],
+      "inference_ms": 1.6113999881781638
+    },
+    {
+      "frame": 261,
+      "file_sha256": "9c6787070763a5d56cef440361531e4456475dc5c186f6204a7124f438142130",
+      "recorded_combined": "skeletons [5, 25]",
+      "legacy_single_model": "skeletons [6, 29]",
+      "restored_single_model": "skeletons [6, 28]",
+      "reason": "Defend visible mini-pekka",
+      "candidates": [
+        {
+          "action_id": 4544,
+          "card": "skeletons",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.92648426413536,
+          "neural_log_score": -6.178573131561279,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.687065942338571,
+              27.94173189518467
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "skeletons [6, 28]"
+        },
+        {
+          "action_id": 1575,
+          "card": "cannon",
+          "tile": [
+            7,
+            23
+          ],
+          "score": 6.474983447790145,
+          "neural_log_score": -8.072333335876465,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              23.0
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "cannon [7, 23]"
+        },
+        {
+          "action_id": 3392,
+          "card": "minions",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.351254962682724,
+          "neural_log_score": -8.993939399719238,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.687065942338571,
+              27.94173189518467
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "minions [6, 28]"
+        },
+        {
+          "action_id": 4453,
+          "card": "skeletons",
+          "tile": [
+            5,
+            23
+          ],
+          "score": 6.047143659591675,
+          "neural_log_score": -5.984187602996826,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              5.012395630529257,
+              23.167241478664643
+            ],
+            "projected_threat": [
+              4.012395630529257,
+              22.167241478664643
+            ]
+          },
+          "action": "skeletons [5, 23]"
+        },
+        {
+          "action_id": 3338,
+          "card": "minions",
+          "tile": [
+            6,
+            25
+          ],
+          "score": 5.822168229222298,
+          "neural_log_score": -9.034615516662598,
+          "reason": "Defend visible minion",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.224952555946723,
+              25.095336660540664
+            ],
+            "projected_threat": [
+              5.224952555946723,
+              24.095336660540664
+            ]
+          },
+          "action": "minions [6, 25]"
+        }
+      ],
+      "inference_ms": 2.0524999999906868
+    },
+    {
+      "frame": 273,
+      "file_sha256": "4d65b3c626d8a71fb025c7bfa43fe88098d16ebbb599a414f3fdb96a1ab0a12c",
+      "recorded_combined": "musketeer [8, 20]",
+      "legacy_single_model": "cannon [8, 21]",
+      "restored_single_model": "musketeer [6, 30]",
+      "reason": "Defend visible mini-pekka",
+      "candidates": [
+        {
+          "action_id": 4004,
+          "card": "musketeer",
+          "tile": [
+            6,
+            30
+          ],
+          "score": 6.5768949663639065,
+          "neural_log_score": -6.048720359802246,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "ranged defender behind the approaching threat",
+            "preferred_tile": [
+              6.943154692649841,
+              30.0
+            ],
+            "projected_threat": [
+              5.943154692649841,
+              26.803962975740433
+            ]
+          },
+          "action": "musketeer [6, 30]"
+        },
+        {
+          "action_id": 1575,
+          "card": "cannon",
+          "tile": [
+            7,
+            23
+          ],
+          "score": 6.559811149835586,
+          "neural_log_score": -6.88726806640625,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              23.0
+            ],
+            "projected_threat": [
+              5.943154692649841,
+              26.803962975740433
+            ]
+          },
+          "action": "cannon [7, 23]"
+        },
+        {
+          "action_id": 3392,
+          "card": "minions",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.351379371881485,
+          "neural_log_score": -8.86766529083252,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.943154692649841,
+              27.803962975740433
+            ],
+            "projected_threat": [
+              5.943154692649841,
+              26.803962975740433
+            ]
+          },
+          "action": "minions [6, 28]"
+        },
+        {
+          "action_id": 3968,
+          "card": "musketeer",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 5.970030725598335,
+          "neural_log_score": -7.188168048858643,
+          "reason": "Defend visible minion",
+          "positioning": {
+            "rule": "ranged defender behind the approaching threat",
+            "preferred_tile": [
+              5.954753965139389,
+              28.225420847535133
+            ],
+            "projected_threat": [
+              4.954753965139389,
+              24.225420847535133
+            ]
+          },
+          "action": "musketeer [6, 28]"
+        },
+        {
+          "action_id": 3338,
+          "card": "minions",
+          "tile": [
+            6,
+            25
+          ],
+          "score": 5.78047342121601,
+          "neural_log_score": -9.557634353637695,
+          "reason": "Defend visible minion",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              5.954753965139389,
+              25.225420847535133
+            ],
+            "projected_threat": [
+              4.954753965139389,
+              24.225420847535133
+            ]
+          },
+          "action": "minions [6, 25]"
+        }
+      ],
+      "inference_ms": 2.0880000083707273
+    }
+  ]
+}

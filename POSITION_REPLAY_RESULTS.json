@@ -1,0 +1,1330 @@
+{
+  "created_at": "2026-12-08T08:13:53.900157+00:00",
+  "status": "completed",
+  "track": "ultimate_champion_replay",
+  "protocol": {
+    "base_config": {
+      "dataset_id": "ultimate-winners-20261208-052933-9282ac",
+      "algorithm": "bc",
+      "steps": 10000,
+      "batch_size": 512,
+      "hidden": 512,
+      "learning_rate": 2e-05,
+      "seed": 57,
+      "device": "cuda:0",
+      "gamma": 0.997,
+      "cql_weight": 0.05,
+      "evaluation_rows": 100000,
+      "evaluate_every": 2500,
+      "initialize": "all-bc-20261208-061342-5c4238/best.pt",
+      "allow_parent_initialize": false,
+      "quality_weighting": false,
+      "winner_weight": 1.5,
+      "expert_weight": 3.0,
+      "mirror_probability": 0.5,
+      "lr_schedule": "cosine",
+      "warmup_steps": 500,
+      "card_loss_weight": 0.25,
+      "max_broad_regression": 0.02,
+      "early_stopping_patience": 0,
+      "early_stopping_min_delta": 0.0,
+      "allow_model_widening": false,
+      "widening_noise": 0.001,
+      "ema_decay": 0.0,
+      "tile_smoothing": 0.0,
+      "spatial_placement": false
+    },
+    "pilot_steps_each": 10000,
+    "long_steps_cap": 800000,
+    "dataset_manifest_sha256": "28b67697a87385f5687778041666c28e52b6f6e2301453bc9bbdf155a7e64f02",
+    "parent_sha256": "88150d769b1788e61194966ef86cad24838d2f7d3043fa15723d49f737f0b0e3",
+    "test_rows": 100000,
+    "selection": "Balanced validation cross-entropy only; all test results computed after selection freezes",
+    "stopping": {
+      "patience": 8,
+      "minimum_cumulative_gain": 0.001,
+      "evaluate_every": 10000
+    },
+    "data": "Only Ultimate Champion winning perspectives; causal deployments are not moving-unit states",
+    "comparison": "Matched pilot steps and sample seeds, not equal wall time or FLOPs",
+    "test_note": "Previously used held-out replay split; not a new independent win-rate benchmark"
+  },
+  "live_promoted": false,
+  "live_win_rate": null,
+  "source_sha256": {
+    "spatial.py": "2c03e4ab198ea01fd9b7778430324aa50e93258b7e1db2ce9bbb81d05fb83e1e",
+    "multideck_learning.py": "3046b0cac72c45de876952d8c06e90966d535fdb0d3cfb55830d581793e0d406",
+    "competitive_model.py": "a625b7c34856bb53a792c6eab3220730df1f0393217e5ae877fdf25cffd6dabf",
+    "competitive_policy.py": "6b789b735438fc24acdb19f330ec0671eeb46895d41190d164a3fcef9453ac3a",
+    "competitive_learning.py": "afecea51cd502907c797f34840476bf1642f93b3fb081f54cf484ad9e557e82b",
+    "decision_metrics.py": "19d21c0d6b054f417ef8a0cc6773fe4bd7db0ded8fa3395d66521dbb1df686a4",
+    "position_experiments.py": "52d2a3cd2c5bb16df2b16851fbb68ba5e15b2db31b574ec3048ae796df1301eb"
+  },
+  "pilots": [
+    {
+      "id": "all-bc-20261208-081356-6d0567",
+      "config": {
+        "dataset_id": "ultimate-winners-20261208-052933-9282ac",
+        "algorithm": "bc",
+        "steps": 10000,
+        "batch_size": 512,
+        "hidden": 512,
+        "learning_rate": 2e-05,
+        "seed": 57,
+        "device": "cuda:0",
+        "gamma": 0.997,
+        "cql_weight": 0.05,
+        "evaluation_rows": 100000,
+        "evaluate_every": 2500,
+        "initialize": "all-bc-20261208-061342-5c4238/best.pt",
+        "allow_parent_initialize": false,
+        "quality_weighting": false,
+        "winner_weight": 1.5,
+        "expert_weight": 3.0,
+        "mirror_probability": 0.5,
+        "lr_schedule": "cosine",
+        "warmup_steps": 500,
+        "card_loss_weight": 0.25,
+        "max_broad_regression": 0.02,
+        "early_stopping_patience": 0,
+        "early_stopping_min_delta": 0.0,
+        "allow_model_widening": false,
+        "widening_noise": 0.001,
+        "ema_decay": 0.0,
+        "tile_smoothing": 0.0,
+        "spatial_placement": false
+      },
+      "best_validation_loss": 2.9159366721119806,
+      "best_step": 0,
+      "step": 10000,
+      "status": "completed",
+      "name": "ordinary_continuation"
+    },
+    {
+      "id": "all-bc-20261208-081528-d5409f",
+      "config": {
+        "dataset_id": "ultimate-winners-20261208-052933-9282ac",
+        "algorithm": "bc",
+        "steps": 10000,
+        "batch_size": 512,
+        "hidden": 512,
+        "learning_rate": 2e-05,
+        "seed": 57,
+        "device": "cuda:0",
+        "gamma": 0.997,
+        "cql_weight": 0.05,
+        "evaluation_rows": 100000,
+        "evaluate_every": 2500,
+        "initialize": "all-bc-20261208-061342-5c4238/best.pt",
+        "allow_parent_initialize": false,
+        "quality_weighting": false,
+        "winner_weight": 1.5,
+        "expert_weight": 3.0,
+        "mirror_probability": 0.5,
+        "lr_schedule": "cosine",
+        "warmup_steps": 500,
+        "card_loss_weight": 0.25,
+        "max_broad_regression": 0.02,
+        "early_stopping_patience": 0,
+        "early_stopping_min_delta": 0.0,
+        "allow_model_widening": false,
+        "widening_noise": 0.001,
+        "ema_decay": 0.0,
+        "tile_smoothing": 0.0,
+        "spatial_placement": true
+      },
+      "best_validation_loss": 2.9159366721119806,
+      "best_step": 0,
+      "step": 10000,
+      "status": "completed",
+      "name": "spatial_deployments"
+    }
+  ],
+  "last_progress": {
+    "stage": "complete",
+    "name": "all-bc-20261208-081758-800c88/best.pt"
+  },
+  "updated_at": "2026-12-08T16:57:46.237708+00:00",
+  "active_run": "all-bc-20261208-081758-800c88",
+  "selected_pilot": "ordinary_continuation",
+  "pilot_selection_frozen_at": "2026-12-08T08:17:57.552434+00:00",
+  "extended": {
+    "id": "all-bc-20261208-081758-800c88",
+    "config": {
+      "dataset_id": "ultimate-winners-20261208-052933-9282ac",
+      "algorithm": "bc",
+      "steps": 800000,
+      "batch_size": 512,
+      "hidden": 512,
+      "learning_rate": 2e-05,
+      "seed": 58,
+      "device": "cuda:0",
+      "gamma": 0.997,
+      "cql_weight": 0.05,
+      "evaluation_rows": 100000,
+      "evaluate_every": 10000,
+      "initialize": "all-bc-20261208-081356-6d0567/best.pt",
+      "allow_parent_initialize": false,
+      "quality_weighting": false,
+      "winner_weight": 1.5,
+      "expert_weight": 3.0,
+      "mirror_probability": 0.5,
+      "lr_schedule": "cosine",
+      "warmup_steps": 500,
+      "card_loss_weight": 0.25,
+      "max_broad_regression": 0.02,
+      "early_stopping_patience": 8,
+      "early_stopping_min_delta": 0.001,
+      "allow_model_widening": false,
+      "widening_noise": 0.001,
+      "ema_decay": 0.0,
+      "tile_smoothing": 0.0,
+      "spatial_placement": false
+    },
+    "best_validation_loss": 2.8155607590051552,
+    "best_step": 790000,
+    "step": 800000,
+    "status": "completed",
+    "stop_reason": "step_limit"
+  },
+  "selected_checkpoint": "all-bc-20261208-081758-800c88/best.pt",
+  "selection_frozen_at": "2026-12-08T16:57:41.776722+00:00",
+  "test_sample": {
+    "population_rows": 1720023,
+    "evaluated_rows": 100000,
+    "sample_seed": 9137,
+    "sample_hash": "b1d90f5b523b4d47eac11517c57d5d9d5909098ff94442b885a18f439d7b5579",
+    "full_split": false,
+    "source_rows": {
+      "il-1115": 100000
+    }
+  },
+  "evaluations": {
+    "previous_model": {
+      "checkpoint": "all-bc-20261208-061342-5c4238/best.pt",
+      "metrics": {
+        "decisions": 100000,
+        "exact_accuracy": 0.5167,
+        "play_precision": 0.41529012144618677,
+        "play_recall": 0.7440910417274584,
+        "card_accuracy_on_plays": 0.3356538413439493,
+        "tile_distance_given_correct_card": 4.792708949022869,
+        "ability_recall": 0.04130808950086059,
+        "wait_fraction": 0.74849,
+        "predicted_play_fraction": 0.42982,
+        "class_order": [
+          "wait",
+          "generic_ability",
+          "play"
+        ],
+        "class_confusion": [
+          [
+            50143,
+            129,
+            24577
+          ],
+          [
+            559,
+            48,
+            555
+          ],
+          [
+            6091,
+            48,
+            17850
+          ]
+        ],
+        "macro_f1": 0.45469640791974797,
+        "illegal_action_rate": null,
+        "win_rate": null,
+        "play_brier_score": 0.18985818326473236,
+        "placement": {
+          "recorded_plays": 23989,
+          "true_card_tile_mean_error": 4.848766195812245,
+          "true_card_tile_p90_error": 12.529964086141668,
+          "true_card_within_1_tile": 0.34757597232064696,
+          "true_card_within_2_tiles": 0.43590812455708866,
+          "true_card_same_lane": 0.7553045145691776,
+          "card_top3_recall": 0.8599358039101255,
+          "note": "Conditioned on the recorded card, not proof of correct card selection or wins."
+        },
+        "by_context": {
+          "opponent_deployed_last_5s": {
+            "decisions": 61779,
+            "exact_accuracy": 0.4310202495993784,
+            "play_precision": 0.428871261458687,
+            "play_recall": 0.80625507717303,
+            "card_accuracy_on_plays": 0.3635255889520715,
+            "tile_distance_given_correct_card": 4.701789784979479,
+            "ability_recall": 0.03932584269662921,
+            "wait_fraction": 0.7066317033296103,
+            "predicted_play_fraction": 0.5244338691141003,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                25504,
+                109,
+                18042
+              ],
+              [
+                393,
+                35,
+                462
+              ],
+              [
+                3297,
+                42,
+                13895
+              ]
+            ],
+            "macro_f1": 0.44171785326300655,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.984825416680531
+          },
+          "no_recent_opponent_deployment": {
+            "decisions": 38221,
+            "exact_accuracy": 0.6551895554799717,
+            "play_precision": 0.3737125578758386,
+            "play_recall": 0.5854922279792746,
+            "card_accuracy_on_plays": 0.26454478164322726,
+            "tile_distance_given_correct_card": 5.111460243220876,
+            "ability_recall": 0.04779411764705882,
+            "wait_fraction": 0.8161481907851704,
+            "predicted_play_fraction": 0.27688966798356923,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                24639,
+                20,
+                6535
+              ],
+              [
+                166,
+                13,
+                93
+              ],
+              [
+                2794,
+                6,
+                3955
+              ]
+            ],
+            "macro_f1": 0.4593285387416935,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.847785740868054
+          }
+        },
+        "by_source": {
+          "il-1115": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null
+          }
+        },
+        "cross_entropy": 1.763132929801941,
+        "balanced_cross_entropy": 2.930173622740476,
+        "quality_balanced_cross_entropy": 2.930173397064209,
+        "by_quality": {
+          "winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "ultimate_champion_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "high_league_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          }
+        }
+      },
+      "sha256": "88150d769b1788e61194966ef86cad24838d2f7d3043fa15723d49f737f0b0e3"
+    },
+    "ordinary_continuation": {
+      "checkpoint": "all-bc-20261208-081356-6d0567/best.pt",
+      "metrics": {
+        "decisions": 100000,
+        "exact_accuracy": 0.5167,
+        "play_precision": 0.41529012144618677,
+        "play_recall": 0.7440910417274584,
+        "card_accuracy_on_plays": 0.3356538413439493,
+        "tile_distance_given_correct_card": 4.792708949022869,
+        "ability_recall": 0.04130808950086059,
+        "wait_fraction": 0.74849,
+        "predicted_play_fraction": 0.42982,
+        "class_order": [
+          "wait",
+          "generic_ability",
+          "play"
+        ],
+        "class_confusion": [
+          [
+            50143,
+            129,
+            24577
+          ],
+          [
+            559,
+            48,
+            555
+          ],
+          [
+            6091,
+            48,
+            17850
+          ]
+        ],
+        "macro_f1": 0.45469640791974797,
+        "illegal_action_rate": null,
+        "win_rate": null,
+        "play_brier_score": 0.18985818326473236,
+        "placement": {
+          "recorded_plays": 23989,
+          "true_card_tile_mean_error": 4.848766195812245,
+          "true_card_tile_p90_error": 12.529964086141668,
+          "true_card_within_1_tile": 0.34757597232064696,
+          "true_card_within_2_tiles": 0.43590812455708866,
+          "true_card_same_lane": 0.7553045145691776,
+          "card_top3_recall": 0.8599358039101255,
+          "note": "Conditioned on the recorded card, not proof of correct card selection or wins."
+        },
+        "by_context": {
+          "opponent_deployed_last_5s": {
+            "decisions": 61779,
+            "exact_accuracy": 0.4310202495993784,
+            "play_precision": 0.428871261458687,
+            "play_recall": 0.80625507717303,
+            "card_accuracy_on_plays": 0.3635255889520715,
+            "tile_distance_given_correct_card": 4.701789784979479,
+            "ability_recall": 0.03932584269662921,
+            "wait_fraction": 0.7066317033296103,
+            "predicted_play_fraction": 0.5244338691141003,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                25504,
+                109,
+                18042
+              ],
+              [
+                393,
+                35,
+                462
+              ],
+              [
+                3297,
+                42,
+                13895
+              ]
+            ],
+            "macro_f1": 0.44171785326300655,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.984825416680531
+          },
+          "no_recent_opponent_deployment": {
+            "decisions": 38221,
+            "exact_accuracy": 0.6551895554799717,
+            "play_precision": 0.3737125578758386,
+            "play_recall": 0.5854922279792746,
+            "card_accuracy_on_plays": 0.26454478164322726,
+            "tile_distance_given_correct_card": 5.111460243220876,
+            "ability_recall": 0.04779411764705882,
+            "wait_fraction": 0.8161481907851704,
+            "predicted_play_fraction": 0.27688966798356923,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                24639,
+                20,
+                6535
+              ],
+              [
+                166,
+                13,
+                93
+              ],
+              [
+                2794,
+                6,
+                3955
+              ]
+            ],
+            "macro_f1": 0.4593285387416935,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.847785740868054
+          }
+        },
+        "by_source": {
+          "il-1115": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null
+          }
+        },
+        "cross_entropy": 1.763132929801941,
+        "balanced_cross_entropy": 2.930173622740476,
+        "quality_balanced_cross_entropy": 2.930173397064209,
+        "by_quality": {
+          "winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "ultimate_champion_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "high_league_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          }
+        }
+      },
+      "sha256": "7aa30437020534fd6abee8de72189b1e3112e6f608d440479fd533c26da95f38"
+    },
+    "spatial_deployments": {
+      "checkpoint": "all-bc-20261208-081528-d5409f/best.pt",
+      "metrics": {
+        "decisions": 100000,
+        "exact_accuracy": 0.5167,
+        "play_precision": 0.41529012144618677,
+        "play_recall": 0.7440910417274584,
+        "card_accuracy_on_plays": 0.3356538413439493,
+        "tile_distance_given_correct_card": 4.792708949022869,
+        "ability_recall": 0.04130808950086059,
+        "wait_fraction": 0.74849,
+        "predicted_play_fraction": 0.42982,
+        "class_order": [
+          "wait",
+          "generic_ability",
+          "play"
+        ],
+        "class_confusion": [
+          [
+            50143,
+            129,
+            24577
+          ],
+          [
+            559,
+            48,
+            555
+          ],
+          [
+            6091,
+            48,
+            17850
+          ]
+        ],
+        "macro_f1": 0.45469640791974797,
+        "illegal_action_rate": null,
+        "win_rate": null,
+        "play_brier_score": 0.18985818326473236,
+        "placement": {
+          "recorded_plays": 23989,
+          "true_card_tile_mean_error": 4.848766195812245,
+          "true_card_tile_p90_error": 12.529964086141668,
+          "true_card_within_1_tile": 0.34757597232064696,
+          "true_card_within_2_tiles": 0.43590812455708866,
+          "true_card_same_lane": 0.7553045145691776,
+          "card_top3_recall": 0.8599358039101255,
+          "note": "Conditioned on the recorded card, not proof of correct card selection or wins."
+        },
+        "by_context": {
+          "opponent_deployed_last_5s": {
+            "decisions": 61779,
+            "exact_accuracy": 0.4310202495993784,
+            "play_precision": 0.428871261458687,
+            "play_recall": 0.80625507717303,
+            "card_accuracy_on_plays": 0.3635255889520715,
+            "tile_distance_given_correct_card": 4.701789784979479,
+            "ability_recall": 0.03932584269662921,
+            "wait_fraction": 0.7066317033296103,
+            "predicted_play_fraction": 0.5244338691141003,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                25504,
+                109,
+                18042
+              ],
+              [
+                393,
+                35,
+                462
+              ],
+              [
+                3297,
+                42,
+                13895
+              ]
+            ],
+            "macro_f1": 0.44171785326300655,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.984825416680531
+          },
+          "no_recent_opponent_deployment": {
+            "decisions": 38221,
+            "exact_accuracy": 0.6551895554799717,
+            "play_precision": 0.3737125578758386,
+            "play_recall": 0.5854922279792746,
+            "card_accuracy_on_plays": 0.26454478164322726,
+            "tile_distance_given_correct_card": 5.111460243220876,
+            "ability_recall": 0.04779411764705882,
+            "wait_fraction": 0.8161481907851704,
+            "predicted_play_fraction": 0.27688966798356923,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                24639,
+                20,
+                6535
+              ],
+              [
+                166,
+                13,
+                93
+              ],
+              [
+                2794,
+                6,
+                3955
+              ]
+            ],
+            "macro_f1": 0.4593285387416935,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.847785740868054
+          }
+        },
+        "by_source": {
+          "il-1115": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null
+          }
+        },
+        "cross_entropy": 1.763132929801941,
+        "balanced_cross_entropy": 2.930173622740476,
+        "quality_balanced_cross_entropy": 2.930173397064209,
+        "by_quality": {
+          "winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "ultimate_champion_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          },
+          "high_league_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.5167,
+            "play_precision": 0.41529012144618677,
+            "play_recall": 0.7440910417274584,
+            "card_accuracy_on_plays": 0.3356538413439493,
+            "tile_distance_given_correct_card": 4.792708949022869,
+            "ability_recall": 0.04130808950086059,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42982,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50143,
+                129,
+                24577
+              ],
+              [
+                559,
+                48,
+                555
+              ],
+              [
+                6091,
+                48,
+                17850
+              ]
+            ],
+            "macro_f1": 0.45469640791974797,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.930173622740476
+          }
+        }
+      },
+      "sha256": "c92453002de8d02e3214285e9345d8a3a6ce4d0b9c635186ee97d257216553d1"
+    },
+    "extended": {
+      "checkpoint": "all-bc-20261208-081758-800c88/best.pt",
+      "metrics": {
+        "decisions": 100000,
+        "exact_accuracy": 0.52427,
+        "play_precision": 0.42530916245081507,
+        "play_recall": 0.7569719454750093,
+        "card_accuracy_on_plays": 0.36149902038434284,
+        "tile_distance_given_correct_card": 4.5212377059043245,
+        "ability_recall": 0.06626506024096386,
+        "wait_fraction": 0.74849,
+        "predicted_play_fraction": 0.42696,
+        "class_order": [
+          "wait",
+          "generic_ability",
+          "play"
+        ],
+        "class_confusion": [
+          [
+            50660,
+            185,
+            24004
+          ],
+          [
+            552,
+            77,
+            533
+          ],
+          [
+            5771,
+            59,
+            18159
+          ]
+        ],
+        "macro_f1": 0.47233923563138863,
+        "illegal_action_rate": null,
+        "win_rate": null,
+        "play_brier_score": 0.18608257174491882,
+        "placement": {
+          "recorded_plays": 23989,
+          "true_card_tile_mean_error": 4.630912553421265,
+          "true_card_tile_p90_error": 12.041594578792296,
+          "true_card_within_1_tile": 0.3656675976489224,
+          "true_card_within_2_tiles": 0.46021093000958774,
+          "true_card_same_lane": 0.7641835841427321,
+          "card_top3_recall": 0.8874484138563509,
+          "note": "Conditioned on the recorded card, not proof of correct card selection or wins."
+        },
+        "by_context": {
+          "opponent_deployed_last_5s": {
+            "decisions": 61779,
+            "exact_accuracy": 0.4418977322391104,
+            "play_precision": 0.43707007569808715,
+            "play_recall": 0.8074155738656145,
+            "card_accuracy_on_plays": 0.38714169664616455,
+            "tile_distance_given_correct_card": 4.391787836184469,
+            "ability_recall": 0.06404494382022471,
+            "wait_fraction": 0.7066317033296103,
+            "predicted_play_fraction": 0.5153369267874197,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                26022,
+                150,
+                17483
+              ],
+              [
+                394,
+                57,
+                439
+              ],
+              [
+                3270,
+                49,
+                13915
+              ]
+            ],
+            "macro_f1": 0.45874352493827014,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.8835181775864336
+          },
+          "no_recent_opponent_deployment": {
+            "decisions": 38221,
+            "exact_accuracy": 0.6574134638026216,
+            "play_precision": 0.3908278847039322,
+            "play_recall": 0.6282753515914138,
+            "card_accuracy_on_plays": 0.29607698001480387,
+            "tile_distance_given_correct_card": 4.953082471289761,
+            "ability_recall": 0.07352941176470588,
+            "wait_fraction": 0.8161481907851704,
+            "predicted_play_fraction": 0.28411082912534996,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                24638,
+                35,
+                6521
+              ],
+              [
+                158,
+                20,
+                94
+              ],
+              [
+                2501,
+                10,
+                4244
+              ]
+            ],
+            "macro_f1": 0.4810127209550668,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.7531152910071572
+          }
+        },
+        "by_source": {
+          "il-1115": {
+            "decisions": 100000,
+            "exact_accuracy": 0.52427,
+            "play_precision": 0.42530916245081507,
+            "play_recall": 0.7569719454750093,
+            "card_accuracy_on_plays": 0.36149902038434284,
+            "tile_distance_given_correct_card": 4.5212377059043245,
+            "ability_recall": 0.06626506024096386,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42696,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50660,
+                185,
+                24004
+              ],
+              [
+                552,
+                77,
+                533
+              ],
+              [
+                5771,
+                59,
+                18159
+              ]
+            ],
+            "macro_f1": 0.47233923563138863,
+            "illegal_action_rate": null,
+            "win_rate": null
+          }
+        },
+        "cross_entropy": 1.7089509963989258,
+        "balanced_cross_entropy": 2.830508979754139,
+        "quality_balanced_cross_entropy": 2.8305089473724365,
+        "by_quality": {
+          "winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.52427,
+            "play_precision": 0.42530916245081507,
+            "play_recall": 0.7569719454750093,
+            "card_accuracy_on_plays": 0.36149902038434284,
+            "tile_distance_given_correct_card": 4.5212377059043245,
+            "ability_recall": 0.06626506024096386,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42696,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50660,
+                185,
+                24004
+              ],
+              [
+                552,
+                77,
+                533
+              ],
+              [
+                5771,
+                59,
+                18159
+              ]
+            ],
+            "macro_f1": 0.47233923563138863,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.830508979754139
+          },
+          "ultimate_champion_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.52427,
+            "play_precision": 0.42530916245081507,
+            "play_recall": 0.7569719454750093,
+            "card_accuracy_on_plays": 0.36149902038434284,
+            "tile_distance_given_correct_card": 4.5212377059043245,
+            "ability_recall": 0.06626506024096386,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42696,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50660,
+                185,
+                24004
+              ],
+              [
+                552,
+                77,
+                533
+              ],
+              [
+                5771,
+                59,
+                18159
+              ]
+            ],
+            "macro_f1": 0.47233923563138863,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.830508979754139
+          },
+          "high_league_winners": {
+            "decisions": 100000,
+            "exact_accuracy": 0.52427,
+            "play_precision": 0.42530916245081507,
+            "play_recall": 0.7569719454750093,
+            "card_accuracy_on_plays": 0.36149902038434284,
+            "tile_distance_given_correct_card": 4.5212377059043245,
+            "ability_recall": 0.06626506024096386,
+            "wait_fraction": 0.74849,
+            "predicted_play_fraction": 0.42696,
+            "class_order": [
+              "wait",
+              "generic_ability",
+              "play"
+            ],
+            "class_confusion": [
+              [
+                50660,
+                185,
+                24004
+              ],
+              [
+                552,
+                77,
+                533
+              ],
+              [
+                5771,
+                59,
+                18159
+              ]
+            ],
+            "macro_f1": 0.47233923563138863,
+            "illegal_action_rate": null,
+            "win_rate": null,
+            "balanced_cross_entropy": 2.830508979754139
+          }
+        }
+      },
+      "sha256": "4391257da4f90c8f88a7dd25c319df343c05b1b62833c557fdfdc05a8721f186"
+    }
+  },
+  "finished_at": "2026-12-08T16:57:46.237622+00:00",
+  "parent_checkpoint_unchanged": true
+}

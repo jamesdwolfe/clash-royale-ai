@@ -1,0 +1,64 @@
+# Local datasets, checkpoints, calibration, authorization and captured sessions.
+# Keep research assets on disk; do not redistribute them through source control.
+/workspace/
+operator_authorization.json
+policy-settings.json
+
+# Python environments, bytecode, packaging and test/tool caches.
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Runtime logs, interrupted downloads and disposable captures.
+*.log
+*.log.*
+*.tmp
+*.temp
+*.bak
+*.part
+*.partial
+/.screenshots/
+/tmp/
+/temp/
+/logs/
+
+# Model/data artifacts remain local even if exported outside workspace/.
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.npz
+*.npy
+*.parquet
+*.tar.gz
+
+# Credentials and machine-specific editor/OS state.
+.env
+.env.*
+!.env.example
+credentials.json
+*.pem
+*.key
+/.idea/
+/.vscode/
+/.trae/
+/.cursor/
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,699 @@
+{
+  "checkpoint": "all-bc-20261208-042434-95b0b6/best.pt",
+  "frames": 73,
+  "passed": true,
+  "scope": "Offline inference/legality smoke check on recorded predicted observations, not gameplay or perception accuracy",
+  "assumptions": [
+    "documented historical starter deck and levels",
+    "recorded capture plus perception age",
+    "0.12 second input delay",
+    "unreviewed historical tower maxima removed"
+  ],
+  "live_inputs_sent": 0,
+  "reason_counts": {
+    "Defend visible archer": 2,
+    "Defend visible bat": 2,
+    "Clear dense predicted swarm at impact": 3,
+    "Support visible Giant": 14,
+    "Cycle troop without wasting elixir": 3,
+    "Build Giant push": 9,
+    "Defend visible goblin": 1,
+    "Pull ground threat toward center": 1,
+    "Defend visible minion": 2,
+    "Defend visible knight": 5,
+    "Defend visible tesla": 3,
+    "Defend visible giant": 18,
+    "Save elixir for a useful play": 4,
+    "Defend visible spear-goblin": 6
+  },
+  "results": [
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000089-before.json",
+      "source_sha256": "c2f674d761a5aa8046d9b27b2ef7df3ef6a4ac3d753d8e5fbcb9296cd1fa02ec",
+      "frame_id": 89,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000098-before.json",
+      "source_sha256": "46e1fba73fcf704cdd255c894bf177029f339493d8565dbe19c34be620d21083",
+      "frame_id": 98,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [4, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000109-before.json",
+      "source_sha256": "a0d05be7352611d28d0605c8a1ae18a16e13108530677729646cffa45a52824a",
+      "frame_id": 109,
+      "legal": true,
+      "finite": true,
+      "action": "WAIT",
+      "reason": "Save elixir for a useful play"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000150-before.json",
+      "source_sha256": "0c790416d9ae411af1a36ab21d6e9bee28cb7b409783c1706b2c862ecf550c8a",
+      "frame_id": 150,
+      "legal": true,
+      "finite": true,
+      "action": "knight [13, 18]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000193-before.json",
+      "source_sha256": "7c200814d53958d5143f86b123d0f6f963dabf88539710020314b1ba80291388",
+      "frame_id": 193,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000212-before.json",
+      "source_sha256": "fc0bab43e9e118256284a0430543ad50838a0c5b31745b3a2f3b62eccc8970f2",
+      "frame_id": 212,
+      "legal": true,
+      "finite": true,
+      "action": "archers [13, 18]",
+      "reason": "Defend visible tesla"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000231-before.json",
+      "source_sha256": "33ca13bb91e2f04cc597e812612a866d983255c102233d8d5d34f6fef303a1d9",
+      "frame_id": 231,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 18]",
+      "reason": "Defend visible bat"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000294-before.json",
+      "source_sha256": "1e719331354649ec3e5ea1578137e1ac60c4dc30f8d4932b1ac62fee9f09267d",
+      "frame_id": 294,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [5, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000362-before.json",
+      "source_sha256": "6fd2b8f78c8e3196201e88e2aa88338f86c60b52f451512106c221b2cd7d8436",
+      "frame_id": 362,
+      "legal": true,
+      "finite": true,
+      "action": "knight [3, 28]",
+      "reason": "Cycle troop without wasting elixir"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000373-before.json",
+      "source_sha256": "eb64c7435a723af5054cb438da8ec1c99d42b577522d9692748f432abe7c78de",
+      "frame_id": 373,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 19]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000395-before.json",
+      "source_sha256": "e68059570981b6bc91b4505e9a71f6939f6f29696b673eb0b50f8a5e01c12027",
+      "frame_id": 395,
+      "legal": true,
+      "finite": true,
+      "action": "archers [5, 18]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000404-before.json",
+      "source_sha256": "21a03d2287093dbeac142c8813748f21d5c4329b97ff21ced3c8281012f1c03e",
+      "frame_id": 404,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000419-before.json",
+      "source_sha256": "b359dacc4e0fea5d659ab64af2fda20820ad1af3066fef9567ab4bb6519a00b4",
+      "frame_id": 419,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 19]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000446-before.json",
+      "source_sha256": "9cabb6144729c8fdf929be567010edf5d0eedf4014cd9994751a63a0bb398c56",
+      "frame_id": 446,
+      "legal": true,
+      "finite": true,
+      "action": "knight [4, 18]",
+      "reason": "Defend visible tesla"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000455-before.json",
+      "source_sha256": "d87f2547eaec20525ae80d9ab22b05ffad3a6e5e314f3938e00cd90cbc157c0e",
+      "frame_id": 455,
+      "legal": true,
+      "finite": true,
+      "action": "WAIT",
+      "reason": "Save elixir for a useful play"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000482-before.json",
+      "source_sha256": "1d10c9f4ebca899f817fe5407d7954de7e81604de57646b23c386581d61a3ebf",
+      "frame_id": 482,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000493-before.json",
+      "source_sha256": "b66b68fdace9841f376685c24cf4fa18224f7bdc4e41ee642848d42dcc13ef29",
+      "frame_id": 493,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 28]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000506-before.json",
+      "source_sha256": "1f28029c174c3b2b905260cb6d8ffc212c708ff8cae3ab3e93b4370efef366b6",
+      "frame_id": 506,
+      "legal": true,
+      "finite": true,
+      "action": "minions [5, 26]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000520-before.json",
+      "source_sha256": "64ac58da12f6de3a5a6a1dd7b366331fcf3eaab3318965b3e03d0852a045f0e7",
+      "frame_id": 520,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000540-before.json",
+      "source_sha256": "c96fdd509105c9becc5958556f2fcb250129fd41f9996e962d6fdbd8b48764d2",
+      "frame_id": 540,
+      "legal": true,
+      "finite": true,
+      "action": "knight [5, 18]",
+      "reason": "Defend visible goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000554-before.json",
+      "source_sha256": "04f49a058c3363f529b261e6ecee9f6056fda6c76a1c5df9c572cea8311d5867",
+      "frame_id": 554,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [4, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000567-before.json",
+      "source_sha256": "ad5a9013114e96976aa40fd3a874d54750ea39d43ad2af0a06bd3ef0f41464e1",
+      "frame_id": 567,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 18]",
+      "reason": "Defend visible minion"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-020031-419e19\\observations\\000587-before.json",
+      "source_sha256": "4059947c64ef14978e8ffe4af30b5c5585040aff2a1ec5a0739e97d51f256588",
+      "frame_id": 587,
+      "legal": true,
+      "finite": true,
+      "action": "minions [5, 18]",
+      "reason": "Defend visible minion"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000022-before.json",
+      "source_sha256": "ecb37337b97bb5e2f5b3a1835faa5989d433da3d6feac381db792d31ee90e1f0",
+      "frame_id": 22,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 28]",
+      "reason": "Cycle troop without wasting elixir"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000032-before.json",
+      "source_sha256": "8a1716e2cbd4b93095fd04002ea03850dcb9930484e438fded85dbd4b59f4b97",
+      "frame_id": 32,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [13, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000043-before.json",
+      "source_sha256": "392d5833cd4c12000c8b7880b6d7e7f0797015cdc0c7d626b3e66047432020f9",
+      "frame_id": 43,
+      "legal": true,
+      "finite": true,
+      "action": "minions [13, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000065-before.json",
+      "source_sha256": "a8ade94f376f1707740e0f0ed79034c181b273dd5af3bf20d7f90567f9c46712",
+      "frame_id": 65,
+      "legal": true,
+      "finite": true,
+      "action": "arrows [14, 13]",
+      "reason": "Clear dense predicted swarm at impact"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000111-before.json",
+      "source_sha256": "eebe6a3b0e63f7c38b513e62ce293c996160c23294170ed0d9fe3bc95111d5ec",
+      "frame_id": 111,
+      "legal": true,
+      "finite": true,
+      "action": "arrows [14, 19]",
+      "reason": "Clear dense predicted swarm at impact"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000146-before.json",
+      "source_sha256": "a72e0c76523b508aadda720ff5dffbfc57c6122a046cb89f94d826280ac4f696",
+      "frame_id": 146,
+      "legal": true,
+      "finite": true,
+      "action": "archers [12, 25]",
+      "reason": "Defend visible archer"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000231-before.json",
+      "source_sha256": "60860d74ee09df0deac441f8ccb0c1c3fe4cc1e9c8ccb1c256a3d9d2b63f3133",
+      "frame_id": 231,
+      "legal": true,
+      "finite": true,
+      "action": "giant [14, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000242-before.json",
+      "source_sha256": "24e85e27c1c3f7fe22841db425af664dc6e8e289a298c3cff92c8b415f161ee7",
+      "frame_id": 242,
+      "legal": true,
+      "finite": true,
+      "action": "minions [13, 19]",
+      "reason": "Defend visible bat"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000277-before.json",
+      "source_sha256": "e89ef9322b715d166b0b691110db46370bd9e8d48a5d127f0e71b6509118fc64",
+      "frame_id": 277,
+      "legal": true,
+      "finite": true,
+      "action": "knight [4, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000324-before.json",
+      "source_sha256": "eaae255540b8d35515e28d68d9a424c9fdba7949bc5d233d1ea16cde32ffbc55",
+      "frame_id": 324,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 22]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000358-before.json",
+      "source_sha256": "6c2b6e6bae3d2aff60c4c967e91d61f81871bd44397c7dd11ba6cd3d8d7999d1",
+      "frame_id": 358,
+      "legal": true,
+      "finite": true,
+      "action": "archers [13, 20]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000407-before.json",
+      "source_sha256": "16206585d892c039aa66d62bea79aba84a76c0393cf6e484c689a9a3d81e3024",
+      "frame_id": 407,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [11, 27]",
+      "reason": "Defend visible knight"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000443-before.json",
+      "source_sha256": "6a945f626ab48cf966d539d6ce48f6db43429c6e2c9f95117e1a80fcfcddd27c",
+      "frame_id": 443,
+      "legal": true,
+      "finite": true,
+      "action": "minions [6, 23]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000476-before.json",
+      "source_sha256": "1ead1a6f47861ad269bcdd2157143dd87dec7089e8a2353d6141cb00ea89ef57",
+      "frame_id": 476,
+      "legal": true,
+      "finite": true,
+      "action": "knight [9, 20]",
+      "reason": "Pull ground threat toward center"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000522-before.json",
+      "source_sha256": "4c49c44ddd7e0a3765a352b4453b1818a6c0a8f9f30a6ddb2003fd9a545fa4d9",
+      "frame_id": 522,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000533-before.json",
+      "source_sha256": "c7779d99b74cec53c6468bdb40750655bb3c5f46b6c91a79d8954a9d99ef5ae6",
+      "frame_id": 533,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 28]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000549-before.json",
+      "source_sha256": "d147297ef0bf6ad552a5cbf29213dcd275c40808f6c0eb8a44788f0eaea6990c",
+      "frame_id": 549,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [14, 18]",
+      "reason": "Defend visible archer"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000568-before.json",
+      "source_sha256": "4a998800b12c6459e844b90f4d0aace0b35ec39b180e4383c88bd1a94a62618c",
+      "frame_id": 568,
+      "legal": true,
+      "finite": true,
+      "action": "minions [4, 18]",
+      "reason": "Defend visible knight"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000583-before.json",
+      "source_sha256": "475dd0804b48c20e3e3f23383d61af1a42311b79843e2dbc7aace769b022bd3b",
+      "frame_id": 583,
+      "legal": true,
+      "finite": true,
+      "action": "knight [13, 23]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000623-before.json",
+      "source_sha256": "695b3c72905479da04bbd70b3d14609397f37a373003575e17982def5e956ef7",
+      "frame_id": 623,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000634-before.json",
+      "source_sha256": "99c1c52787dde8092dfaebe1ecb22c378a5fe1aa8c5b133eb5b7ee481163b54e",
+      "frame_id": 634,
+      "legal": true,
+      "finite": true,
+      "action": "archers [5, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000645-before.json",
+      "source_sha256": "af805e5478a1e999e42f162d28beeb8480d5e0c481cb27992fc6ddcf56698d9b",
+      "frame_id": 645,
+      "legal": true,
+      "finite": true,
+      "action": "arrows [4, 8]",
+      "reason": "Clear dense predicted swarm at impact"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000667-before.json",
+      "source_sha256": "b5cd4a377431c2f6e53124bbb3f73faecf2b2c9d971ac8d12f3eb5b8d0844d24",
+      "frame_id": 667,
+      "legal": true,
+      "finite": true,
+      "action": "minions [2, 22]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000677-before.json",
+      "source_sha256": "1a4c88171319488b1b3ff18e05e2f672582524f95a3185c458463598a96ca2f7",
+      "frame_id": 677,
+      "legal": true,
+      "finite": true,
+      "action": "knight [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000701-before.json",
+      "source_sha256": "12a42498a0cb4e9930d8eadacbe2be1dcedf151d742656ecf76c201a96a906f7",
+      "frame_id": 701,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [9, 21]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-025220-5ebaaf\\observations\\000716-before.json",
+      "source_sha256": "8131b411838ea18d7bc357867035a18b13e0d0f6571ad52556483d50cdd386e7",
+      "frame_id": 716,
+      "legal": true,
+      "finite": true,
+      "action": "archers [8, 26]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000007-before.json",
+      "source_sha256": "07a9d7dbd03c246d7b135d531aba693b604a7851aa07a01ed6df580e79a35c46",
+      "frame_id": 7,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000020-before.json",
+      "source_sha256": "05d72850996a0dc1cdeab094aab583305c9563ae4f1a496d8a58a1b9b67c7a3f",
+      "frame_id": 20,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 28]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000107-before.json",
+      "source_sha256": "89c85f678c7fdcab0e11e7b3b4e03c9c73718ae59904af6f1218ba35d1db6232",
+      "frame_id": 107,
+      "legal": true,
+      "finite": true,
+      "action": "WAIT",
+      "reason": "Save elixir for a useful play"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000118-before.json",
+      "source_sha256": "0191362c9fb141342e58fdd66674130b07c464360b5ff3ccf868bbeee8384114",
+      "frame_id": 118,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [5, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000132-before.json",
+      "source_sha256": "da878623370507b6b84dfb261d04ecc21faac2f7bb26272074c1aba2c976490b",
+      "frame_id": 132,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000161-before.json",
+      "source_sha256": "8caf5f1f0b2cee1cff480f720a1b4122183318bf59f15fb7d400ec7224483653",
+      "frame_id": 161,
+      "legal": true,
+      "finite": true,
+      "action": "knight [3, 21]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000242-before.json",
+      "source_sha256": "e3b20da7bb055a7f3eb24b085df89fc956eac2f115f0b9b6177fd138e01dd4c2",
+      "frame_id": 242,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000255-before.json",
+      "source_sha256": "cdef8ee90b46b3db2b55faa316ce75f14ec3a78550c4854d93487e542193db47",
+      "frame_id": 255,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 18]",
+      "reason": "Defend visible knight"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000300-before.json",
+      "source_sha256": "30c061e5807151258fbf89a0f1ede68b8f41a4c3eb87f81fce27ef17d085cfbd",
+      "frame_id": 300,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000335-before.json",
+      "source_sha256": "6ca0f1150a7f98e52d68958bd77b0bd25fcc829f84224bc0fd34247242858b38",
+      "frame_id": 335,
+      "legal": true,
+      "finite": true,
+      "action": "minions [4, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000371-before.json",
+      "source_sha256": "fb20ce90aa3ef31069d91afddfa57ca36daca87e673435c626d3d6ad3ccc4177",
+      "frame_id": 371,
+      "legal": true,
+      "finite": true,
+      "action": "WAIT",
+      "reason": "Save elixir for a useful play"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000403-before.json",
+      "source_sha256": "82f89751bc3b000d9b15213ef01765ccb4953a46e39009785ddc67dfd3fa13f6",
+      "frame_id": 403,
+      "legal": true,
+      "finite": true,
+      "action": "knight [4, 18]",
+      "reason": "Defend visible spear-goblin"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000468-before.json",
+      "source_sha256": "7d1add3773dda4e916fdf830dd7fbfcf496fd1e15d66e2e100554f5926c5497b",
+      "frame_id": 468,
+      "legal": true,
+      "finite": true,
+      "action": "archers [3, 18]",
+      "reason": "Defend visible knight"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000485-before.json",
+      "source_sha256": "4167aed9212e1f1e9b425210bf52478edc35377fa647f245affa2bdf8d221f1b",
+      "frame_id": 485,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [3, 18]",
+      "reason": "Defend visible knight"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000524-before.json",
+      "source_sha256": "30783e012d5fc010362847c599f00422e463405c1db871b1e7f0668c1ff82b4c",
+      "frame_id": 524,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000534-before.json",
+      "source_sha256": "d034032ddc7f3dfcb4761fca54cb2c052ed280d4fc9c5f74baa9521fa1240e74",
+      "frame_id": 534,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 28]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000573-before.json",
+      "source_sha256": "183503b12c1558473df44fb1f11cd5560d4bb6cb7706b60a16781af91203912d",
+      "frame_id": 573,
+      "legal": true,
+      "finite": true,
+      "action": "mini-pekka [3, 18]",
+      "reason": "Defend visible giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000588-before.json",
+      "source_sha256": "e25e543f6d2877f679f865023209130de6ed0413ae0b60623e03e15a5e6dd88d",
+      "frame_id": 588,
+      "legal": true,
+      "finite": true,
+      "action": "archers [2, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000599-before.json",
+      "source_sha256": "f1b39b303fcc98a457d59afcb9136d860e958999e72a2a5ff122bf19f03b7573",
+      "frame_id": 599,
+      "legal": true,
+      "finite": true,
+      "action": "knight [13, 18]",
+      "reason": "Defend visible tesla"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000622-before.json",
+      "source_sha256": "80b564e216879ce26b00c385abd35648a8d092aa79af1982c45273f1821780c3",
+      "frame_id": 622,
+      "legal": true,
+      "finite": true,
+      "action": "giant [3, 28]",
+      "reason": "Build Giant push"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000632-before.json",
+      "source_sha256": "5213097ba8b78e2a3a26ed7e4babea9f6eac88ab074f83cfec664b36b3b594cf",
+      "frame_id": 632,
+      "legal": true,
+      "finite": true,
+      "action": "minions [3, 28]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000654-before.json",
+      "source_sha256": "c3bc1123c50d985072eb0af192c1a6798d7db51bc18a686a21535fc259262b38",
+      "frame_id": 654,
+      "legal": true,
+      "finite": true,
+      "action": "musketeer [1, 25]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000670-before.json",
+      "source_sha256": "d5d26a3bdb519e272bae705a6cc5c5c51df363c93fc0c158509a13b989941c92",
+      "frame_id": 670,
+      "legal": true,
+      "finite": true,
+      "action": "archers [6, 18]",
+      "reason": "Support visible Giant"
+    },
+    {
+      "source": "workspace\\sessions\\session-20261208-030010-a40d87\\observations\\000707-before.json",
+      "source_sha256": "1214d7e82b04663cbc99d30bd344bd965b495563e4538137f05ac66afbc428c8",
+      "frame_id": 707,
+      "legal": true,
+      "finite": true,
+      "action": "knight [3, 28]",
+      "reason": "Cycle troop without wasting elixir"
+    }
+  ],
+  "defense_strategy": "capability",
+  "profile_levels": {
+    "archers": 1,
+    "arrows": 1,
+    "fireball": 3,
+    "giant": 3,
+    "knight": 2,
+    "mini-pekka": 3,
+    "minions": 1,
+    "musketeer": 3
+  }
+}

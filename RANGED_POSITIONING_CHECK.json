@@ -1,0 +1,2132 @@
+{
+  "created_at": "2026-12-08T19:12:39.428531+00:00",
+  "checkpoint": "all-bc-20261208-081758-800c88/best.pt",
+  "checkpoint_sha256": "4391257da4f90c8f88a7dd25c319df343c05b1b62833c557fdfdc05a8721f186",
+  "frames": 32,
+  "old_ranged_drops_rejected": 3,
+  "all_new_actions_legal": true,
+  "all_new_ranged_actions_pass_guard": true,
+  "live_inputs_sent": 0,
+  "live_win_rate": null,
+  "inference_p50_ms": 1.8662000002223067,
+  "inference_p95_ms": 2.557840006193146,
+  "assumptions": [
+    "Historical perception predictions, not reviewed ground-truth labels",
+    ".2-second observation age used consistently for this offline replay",
+    "Recorded input delay, or .12 seconds when absent",
+    "Movement bounds and deployment timing are conservative heuristics, not calibrated combat mechanics"
+  ],
+  "source_sha256": {
+    "positioning.py": "6f4131ce96b26dfaa359db9cea7f446fe29e3f3a8afc1f6eafd5542ba08d5731",
+    "board_tactics.py": "1544dde1020b60bacbc9b0a2179ec432ec116b04d4752dc08f22eaa02570733b",
+    "live_policy.py": "aff6c03037a144b8c6a5edeec2f875a80e6f46e3a3123bae40883cfea32ef8a3",
+    "emulator.py": "1efb674df42ae4d5a2dc346761eb048571d12eab50765d7027a30e3ef4c6c67d",
+    "board_state.py": "8970a4bc73be659b4d57a0a1bbe9bbf9f135c51df0e51f50033eb889faf5e196",
+    "board_vision.py": "46b5e9ea070e8643726147ac5b75fe91514ae24089148ff7cb7b4b8c3b5a5e0b"
+  },
+  "rows": [
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 77,
+      "source_sha256": "55a3b1c2a5e3cc0abce8709aefb1b1c0c1053310c64f63ca5e2ba1b201fd9d65",
+      "old_action": "cannon [8, 22]",
+      "old_ranged_safety": null,
+      "new_action": "WAIT",
+      "reason": "Save elixir for a useful play",
+      "new_ranged_safety": null,
+      "candidates": []
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 109,
+      "source_sha256": "376bdaeec1d865b0acdb977726a02a725167c3ebf07ddb1c1d0de4871b7ee77b",
+      "old_action": "knight [8, 26]",
+      "old_ranged_safety": null,
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.838788299560547,
+          "neural_log_score": -8.265146255493164,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 150,
+      "source_sha256": "e9e4a5077b4e3a8d7129bfa6edfac4f4ed80f503f77652d502856f4e3ff88980",
+      "old_action": "skeletons [8, 26]",
+      "old_ranged_safety": null,
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.906522521972656,
+          "neural_log_score": -7.418468475341797,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        },
+        {
+          "action_id": 4541,
+          "card": "skeletons",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1729656982421877,
+          "neural_log_score": -7.837928771972656,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "skeletons [3, 28]"
+        },
+        {
+          "action_id": 3389,
+          "card": "minions",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1042919158935547,
+          "neural_log_score": -8.696351051330566,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "minions [3, 28]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 163,
+      "source_sha256": "e48cb9978b74f99148621dd6e9897cff9822970fa656e06763fdefdae5cfedbb",
+      "old_action": "musketeer [9, 20]",
+      "old_ranged_safety": {
+        "allowed": true,
+        "reason": "All observed threat clearances passed",
+        "ready_horizon_seconds": 1.635643799995887,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 1,
+        "limiting_threats": [
+          {
+            "card": "archers",
+            "clearance": 14.741461328074621,
+            "required": 4.25,
+            "motion_trusted": true,
+            "recently_lost": false
+          }
+        ]
+      },
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.9085194396972653,
+          "neural_log_score": -7.39350700378418,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        },
+        {
+          "action_id": 3965,
+          "card": "musketeer",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.288697738647461,
+          "neural_log_score": -8.891278266906738,
+          "reason": "Cycle troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null,
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.635643799995887,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 1,
+              "limiting_threats": [
+                {
+                  "card": "archers",
+                  "clearance": 24.317329793295453,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [3, 28]"
+        },
+        {
+          "action_id": 3389,
+          "card": "minions",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.1120235443115236,
+          "neural_log_score": -8.599705696105957,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "minions [3, 28]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 199,
+      "source_sha256": "9f74a8faf25b79c3ccace766825fd8f943b86df501005aafa2d5a806485021a9",
+      "old_action": "fireball [5, 9]",
+      "old_ranged_safety": null,
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 2.9760593795776367,
+          "neural_log_score": -6.549257755279541,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 221,
+      "source_sha256": "58b5e72a582144024713c8bb153834ade3c3f9df4e005715a5e4360414786015",
+      "old_action": "arrows [3, 14]",
+      "old_ranged_safety": null,
+      "new_action": "arrows [3, 16]",
+      "reason": "Clear dense predicted swarm at impact",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 293,
+          "card": "arrows",
+          "tile": [
+            3,
+            16
+          ],
+          "score": 9.971948127746582,
+          "neural_log_score": -4.100648403167725,
+          "reason": "Clear dense predicted swarm at impact",
+          "action": "arrows [3, 16]"
+        },
+        {
+          "action_id": 1539,
+          "card": "cannon",
+          "tile": [
+            7,
+            21
+          ],
+          "score": 5.459121562838554,
+          "neural_log_score": -6.733452320098877,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              21.0
+            ],
+            "projected_threat": [
+              3.162728907695856,
+              21.818320382862293
+            ]
+          },
+          "action": "cannon [7, 21]"
+        },
+        {
+          "action_id": 3300,
+          "card": "minions",
+          "tile": [
+            4,
+            23
+          ],
+          "score": 5.3501004141569135,
+          "neural_log_score": -7.471216678619385,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              4.162728907695856,
+              22.818320382862293
+            ],
+            "projected_threat": [
+              3.162728907695856,
+              21.818320382862293
+            ]
+          },
+          "action": "minions [4, 23]"
+        },
+        {
+          "action_id": 3209,
+          "card": "minions",
+          "tile": [
+            3,
+            18
+          ],
+          "score": 4.856406576931477,
+          "neural_log_score": -4.540188312530518,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              3.3037259590264725,
+              18.0
+            ],
+            "projected_threat": [
+              2.3037259590264725,
+              16.962055931704462
+            ]
+          },
+          "action": "minions [3, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 235,
+      "source_sha256": "b95a16f5b24b1fccda279a5e2a4a0247aab082ca76b13a26b281d7fa950ddd41",
+      "old_action": "knight [3, 23]",
+      "old_ranged_safety": null,
+      "new_action": "knight [3, 19]",
+      "reason": "Defend visible archer",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2651,
+          "card": "knight",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 5.462348139286042,
+          "neural_log_score": -5.1497650146484375,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              2.899293601512909,
+              19.37164670228958
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "knight [3, 19]"
+        },
+        {
+          "action_id": 3227,
+          "card": "minions",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 4.814212954044343,
+          "neural_log_score": -7.001454830169678,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              2.899293601512909,
+              19.37164670228958
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "minions [3, 19]"
+        },
+        {
+          "action_id": 1539,
+          "card": "cannon",
+          "tile": [
+            7,
+            21
+          ],
+          "score": 4.802954256534576,
+          "neural_log_score": -7.767188549041748,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              21.0
+            ],
+            "projected_threat": [
+              1.899293601512909,
+              18.37164670228958
+            ]
+          },
+          "action": "cannon [7, 21]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 261,
+      "source_sha256": "9c6787070763a5d56cef440361531e4456475dc5c186f6204a7124f438142130",
+      "old_action": "skeletons [5, 25]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [6, 28]",
+      "reason": "Defend visible mini-pekka",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4544,
+          "card": "skeletons",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.92648426413536,
+          "neural_log_score": -6.178573131561279,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.687065942338571,
+              27.94173189518467
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "skeletons [6, 28]"
+        },
+        {
+          "action_id": 1575,
+          "card": "cannon",
+          "tile": [
+            7,
+            23
+          ],
+          "score": 6.474983447790145,
+          "neural_log_score": -8.072333335876465,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              23.0
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "cannon [7, 23]"
+        },
+        {
+          "action_id": 3392,
+          "card": "minions",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.351254962682724,
+          "neural_log_score": -8.993939399719238,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.687065942338571,
+              27.94173189518467
+            ],
+            "projected_threat": [
+              5.687065942338571,
+              26.94173189518467
+            ]
+          },
+          "action": "minions [6, 28]"
+        },
+        {
+          "action_id": 4453,
+          "card": "skeletons",
+          "tile": [
+            5,
+            23
+          ],
+          "score": 6.047143659591675,
+          "neural_log_score": -5.984187602996826,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              5.012395630529257,
+              23.167241478664643
+            ],
+            "projected_threat": [
+              4.012395630529257,
+              22.167241478664643
+            ]
+          },
+          "action": "skeletons [5, 23]"
+        },
+        {
+          "action_id": 3338,
+          "card": "minions",
+          "tile": [
+            6,
+            25
+          ],
+          "score": 5.822168229222298,
+          "neural_log_score": -9.034615516662598,
+          "reason": "Defend visible minion",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.224952555946723,
+              25.095336660540664
+            ],
+            "projected_threat": [
+              5.224952555946723,
+              24.095336660540664
+            ]
+          },
+          "action": "minions [6, 25]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "frame": 273,
+      "source_sha256": "4d65b3c626d8a71fb025c7bfa43fe88098d16ebbb599a414f3fdb96a1ab0a12c",
+      "old_action": "musketeer [8, 20]",
+      "old_ranged_safety": {
+        "allowed": false,
+        "reason": "An enemy can close on this ranged deployment before it is ready",
+        "ready_horizon_seconds": 1.640034499988542,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 3,
+        "limiting_threats": [
+          {
+            "card": "archers",
+            "clearance": -1.4177264556679852,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "minions",
+            "clearance": -0.9896840779713649,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "mini-pekka",
+            "clearance": 0.9099501508208929,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          }
+        ]
+      },
+      "new_action": "cannon [7, 23]",
+      "reason": "Defend visible mini-pekka",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 1575,
+          "card": "cannon",
+          "tile": [
+            7,
+            23
+          ],
+          "score": 6.559811149835586,
+          "neural_log_score": -6.88726806640625,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              23.0
+            ],
+            "projected_threat": [
+              5.943154692649841,
+              26.803962975740433
+            ]
+          },
+          "action": "cannon [7, 23]"
+        },
+        {
+          "action_id": 3392,
+          "card": "minions",
+          "tile": [
+            6,
+            28
+          ],
+          "score": 6.351379371881485,
+          "neural_log_score": -8.86766529083252,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              6.943154692649841,
+              27.803962975740433
+            ],
+            "projected_threat": [
+              5.943154692649841,
+              26.803962975740433
+            ]
+          },
+          "action": "minions [6, 28]"
+        },
+        {
+          "action_id": 3338,
+          "card": "minions",
+          "tile": [
+            6,
+            25
+          ],
+          "score": 5.78047342121601,
+          "neural_log_score": -9.557634353637695,
+          "reason": "Defend visible minion",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              5.954753965139389,
+              25.225420847535133
+            ],
+            "projected_threat": [
+              4.954753965139389,
+              24.225420847535133
+            ]
+          },
+          "action": "minions [6, 25]"
+        },
+        {
+          "action_id": 1539,
+          "card": "cannon",
+          "tile": [
+            7,
+            21
+          ],
+          "score": 5.765567898750305,
+          "neural_log_score": -5.717427730560303,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              7.0,
+              21.0
+            ],
+            "projected_threat": [
+              3.8668099703831085,
+              22.586812450536293
+            ]
+          },
+          "action": "cannon [7, 21]"
+        },
+        {
+          "action_id": 3319,
+          "card": "minions",
+          "tile": [
+            5,
+            24
+          ],
+          "score": 5.49366783618927,
+          "neural_log_score": -8.491178512573242,
+          "reason": "Defend visible archer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              4.866809970383109,
+              23.586812450536293
+            ],
+            "projected_threat": [
+              3.8668099703831085,
+              22.586812450536293
+            ]
+          },
+          "action": "minions [5, 24]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 297,
+      "source_sha256": "049b6d41670a15960b79d82cf420a7e3abff86df58042da00b5ff87571ee1512",
+      "old_action": "knight [3, 28]",
+      "old_ranged_safety": null,
+      "new_action": "knight [3, 28]",
+      "reason": "Cycle troop without wasting elixir",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2813,
+          "card": "knight",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.2258696746826172,
+          "neural_log_score": -9.676629066467285,
+          "reason": "Cycle troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "knight [3, 28]"
+        },
+        {
+          "action_id": 4541,
+          "card": "skeletons",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 1.0987657928466796,
+          "neural_log_score": -8.765427589416504,
+          "reason": "Cycle configured troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null
+          },
+          "action": "skeletons [3, 28]"
+        },
+        {
+          "action_id": 3965,
+          "card": "musketeer",
+          "tile": [
+            3,
+            28
+          ],
+          "score": 0.3999999999999999,
+          "neural_log_score": -20.332530975341797,
+          "reason": "Cycle troop without wasting elixir",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              28.0
+            ],
+            "projected_threat": null,
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.5699999999999998,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 0,
+              "limiting_threats": []
+            }
+          },
+          "action": "musketeer [3, 28]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 307,
+      "source_sha256": "a5a6d7d8c54c0e46f7056d27e8bf3e757b81eaa95d4a91998370242281a23413",
+      "old_action": "battle-ram [3, 19]",
+      "old_ranged_safety": null,
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 1.960601806640625,
+          "neural_log_score": -19.242477416992188,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 325,
+      "source_sha256": "805ad5578994b8899b57801e270170264d7d2b9ebdd147f7833b0840b1e50567",
+      "old_action": "skeletons [14, 18]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [14, 18]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4372,
+          "card": "skeletons",
+          "tile": [
+            14,
+            18
+          ],
+          "score": 4.408921775817871,
+          "neural_log_score": -5.513477802276611,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.558813488712287,
+              18.0
+            ],
+            "projected_threat": [
+              14.558813488712287,
+              14.514879131272586
+            ]
+          },
+          "action": "skeletons [14, 18]"
+        },
+        {
+          "action_id": 3868,
+          "card": "musketeer",
+          "tile": [
+            14,
+            22
+          ],
+          "score": 3.584830474853516,
+          "neural_log_score": -11.439619064331055,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              14.620298276858433,
+              20.812966814114553
+            ],
+            "projected_threat": [
+              14.558813488712287,
+              14.514879131272586
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.6310932500011404,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 1,
+              "limiting_threats": [
+                {
+                  "card": "knight",
+                  "clearance": 4.645741417104055,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [14, 22]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 332,
+      "source_sha256": "344952a9862a08148fafaeeff273d196bfb1649645aa4c12c099c78670467071",
+      "old_action": "cannon [10, 21]",
+      "old_ranged_safety": null,
+      "new_action": "cannon [10, 21]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 1542,
+          "card": "cannon",
+          "tile": [
+            10,
+            21
+          ],
+          "score": 4.371918258666993,
+          "neural_log_score": -6.776805400848389,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              10.0,
+              21.0
+            ],
+            "projected_threat": [
+              15.116795953458134,
+              15.934348599549246
+            ]
+          },
+          "action": "cannon [10, 21]"
+        },
+        {
+          "action_id": 3887,
+          "card": "musketeer",
+          "tile": [
+            15,
+            23
+          ],
+          "score": 4.204987983703614,
+          "neural_log_score": -8.238433837890625,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              15.375958420231042,
+              21.531066222849965
+            ],
+            "projected_threat": [
+              15.116795953458134,
+              15.934348599549246
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.6342892999993637,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 2,
+              "limiting_threats": [
+                {
+                  "card": "knight",
+                  "clearance": 4.909067468082343,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                },
+                {
+                  "card": "skeleton-king",
+                  "clearance": 16.277444323946767,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [15, 23]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 342,
+      "source_sha256": "f96923be4e34783237cc92c4cd579afc02e00088777d5c122061cc8ba4f6e092",
+      "old_action": "minions [12, 21]",
+      "old_ranged_safety": null,
+      "new_action": "minions [12, 20]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 3254,
+          "card": "minions",
+          "tile": [
+            12,
+            20
+          ],
+          "score": 3.63565132856369,
+          "neural_log_score": -10.228931427001953,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              11.248908260587307,
+              20.44425902025645
+            ],
+            "projected_threat": [
+              12.248908260587307,
+              19.44425902025645
+            ]
+          },
+          "action": "minions [12, 20]"
+        },
+        {
+          "action_id": 3236,
+          "card": "minions",
+          "tile": [
+            12,
+            19
+          ],
+          "score": 3.5908331489562983,
+          "neural_log_score": -9.868200302124023,
+          "reason": "Defend visible barbarian",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              10.748553148762428,
+              19.440640481821717
+            ],
+            "projected_threat": [
+              11.748553148762428,
+              18.440640481821717
+            ]
+          },
+          "action": "minions [12, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 366,
+      "source_sha256": "374bf7d6d3ab974390c05ad1451db99ea5d24580971b7ceb5e8f1cd109cf6c57",
+      "old_action": "knight [9, 23]",
+      "old_ranged_safety": null,
+      "new_action": "knight [9, 23]",
+      "reason": "Pull ground threat toward center",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2729,
+          "card": "knight",
+          "tile": [
+            9,
+            23
+          ],
+          "score": 5.202052360773086,
+          "neural_log_score": -7.641582489013672,
+          "reason": "Pull ground threat toward center",
+          "positioning": {
+            "rule": "reachable central ground pull",
+            "preferred_tile": [
+              9.0,
+              23.3168947994709
+            ],
+            "projected_threat": [
+              12.98116384446621,
+              22.3168947994709
+            ]
+          },
+          "action": "knight [9, 23]"
+        },
+        {
+          "action_id": 2732,
+          "card": "knight",
+          "tile": [
+            12,
+            23
+          ],
+          "score": 5.168227134943008,
+          "neural_log_score": -6.189397811889648,
+          "reason": "Defend visible barbarian",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              11.98116384446621,
+              23.3168947994709
+            ],
+            "projected_threat": [
+              12.98116384446621,
+              22.3168947994709
+            ]
+          },
+          "action": "knight [12, 23]"
+        },
+        {
+          "action_id": 2712,
+          "card": "knight",
+          "tile": [
+            10,
+            22
+          ],
+          "score": 5.166273188591004,
+          "neural_log_score": -7.157306671142578,
+          "reason": "Pull ground threat toward center",
+          "positioning": {
+            "rule": "reachable central ground pull",
+            "preferred_tile": [
+              9.0,
+              22.578307206243725
+            ],
+            "projected_threat": [
+              14.935274504076029,
+              21.578307206243725
+            ]
+          },
+          "action": "knight [10, 22]"
+        },
+        {
+          "action_id": 2734,
+          "card": "knight",
+          "tile": [
+            14,
+            23
+          ],
+          "score": 5.149314112663269,
+          "neural_log_score": -5.494295120239258,
+          "reason": "Defend visible barbarian",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.935274504076029,
+              22.578307206243725
+            ],
+            "projected_threat": [
+              14.935274504076029,
+              21.578307206243725
+            ]
+          },
+          "action": "knight [14, 23]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 396,
+      "source_sha256": "afa2a3af633fbd990da5f151fec8c189093d428e168ab020d07a1cf2c627a671",
+      "old_action": "arrows [3, 16]",
+      "old_ranged_safety": null,
+      "new_action": "arrows [3, 15]",
+      "reason": "Clear dense predicted swarm at impact",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 275,
+          "card": "arrows",
+          "tile": [
+            3,
+            15
+          ],
+          "score": 9.677547416687013,
+          "neural_log_score": -7.7806572914123535,
+          "reason": "Clear dense predicted swarm at impact",
+          "action": "arrows [3, 15]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 426,
+      "source_sha256": "904aa053066f271c589f1e9f41c46c4e634c41ee7d87a2342b5e9c6bd52e2047",
+      "old_action": "skeletons [12, 21]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [12, 20]",
+      "reason": "Defend visible dart-goblin",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4406,
+          "card": "skeletons",
+          "tile": [
+            12,
+            20
+          ],
+          "score": 4.230750198364257,
+          "neural_log_score": -10.609508514404297,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              12.32898311305193,
+              20.24017658293825
+            ],
+            "projected_threat": [
+              13.32898311305193,
+              19.24017658293825
+            ]
+          },
+          "action": "skeletons [12, 20]"
+        },
+        {
+          "action_id": 4372,
+          "card": "skeletons",
+          "tile": [
+            14,
+            18
+          ],
+          "score": 4.213687210083007,
+          "neural_log_score": -7.953909873962402,
+          "reason": "Defend visible goblin",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.66666946704369,
+              18.0
+            ],
+            "projected_threat": [
+              14.66666946704369,
+              14.556025566833522
+            ]
+          },
+          "action": "skeletons [14, 18]"
+        },
+        {
+          "action_id": 4011,
+          "card": "musketeer",
+          "tile": [
+            13,
+            30
+          ],
+          "score": 4.086512603759765,
+          "neural_log_score": -8.03747844696045,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              12.923828471717707,
+              28.203699673621642
+            ],
+            "projected_threat": [
+              13.32898311305193,
+              19.24017658293825
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.636226699996041,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 2,
+              "limiting_threats": [
+                {
+                  "card": "dart-goblin",
+                  "clearance": 4.719366115093916,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                },
+                {
+                  "card": "goblins",
+                  "clearance": 12.544413020655572,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [13, 30]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 441,
+      "source_sha256": "7bf0f7264de48257eb107305e1c2a8e5ea97266e37140df100a02b3d939f882c",
+      "old_action": "cannon [10, 21]",
+      "old_ranged_safety": null,
+      "new_action": "cannon [10, 21]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 1542,
+          "card": "cannon",
+          "tile": [
+            10,
+            21
+          ],
+          "score": 3.0702165603637694,
+          "neural_log_score": -5.997292995452881,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              10.0,
+              21.0
+            ],
+            "projected_threat": [
+              14.738689260163051,
+              14.734317217466378
+            ]
+          },
+          "action": "cannon [10, 21]"
+        },
+        {
+          "action_id": 3886,
+          "card": "musketeer",
+          "tile": [
+            14,
+            23
+          ],
+          "score": 2.9592615127563477,
+          "neural_log_score": -6.759231090545654,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              14.897662094793844,
+              21.140457997728443
+            ],
+            "projected_threat": [
+              14.738689260163051,
+              14.734317217466378
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.641034399998898,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 1,
+              "limiting_threats": [
+                {
+                  "card": "knight",
+                  "clearance": 5.34408495497785,
+                  "required": 4.25,
+                  "motion_trusted": true,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [14, 23]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 449,
+      "source_sha256": "118fa3b505b69bf21c2e70ced77f55c64ad6034323e0e7d55980728b68f0b545",
+      "old_action": "minions [12, 18]",
+      "old_ranged_safety": null,
+      "new_action": "minions [12, 18]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 3218,
+          "card": "minions",
+          "tile": [
+            12,
+            18
+          ],
+          "score": 4.305817170143127,
+          "neural_log_score": -7.0634660720825195,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              11.791119001837812,
+              18.0
+            ],
+            "projected_threat": [
+              12.791119001837812,
+              16.895633264553673
+            ]
+          },
+          "action": "minions [12, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 471,
+      "source_sha256": "617c64e5f431cf3648c9a1623ca547dc5070b40baeba58962ad56a5f3e9fc72f",
+      "old_action": "knight [13, 19]",
+      "old_ranged_safety": null,
+      "new_action": "knight [13, 19]",
+      "reason": "Defend visible mini-pekka",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2661,
+          "card": "knight",
+          "tile": [
+            13,
+            19
+          ],
+          "score": 4.221353621482849,
+          "neural_log_score": -3.8113389015197754,
+          "reason": "Defend visible mini-pekka",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.335729901030664,
+              19.268873098368694
+            ],
+            "projected_threat": [
+              14.335729901030664,
+              18.268873098368694
+            ]
+          },
+          "action": "knight [13, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 522,
+      "source_sha256": "17281c2560e595d6956ceae67a57e9ec3ffa60f4eec860530038b10cda589a9e",
+      "old_action": "musketeer [13, 19]",
+      "old_ranged_safety": {
+        "allowed": false,
+        "reason": "An enemy can close on this ranged deployment before it is ready",
+        "ready_horizon_seconds": 1.646508699998958,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 3,
+        "limiting_threats": [
+          {
+            "card": "dart-goblin",
+            "clearance": -1.8326714415444423,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "dart-goblin",
+            "clearance": -0.8730825855328375,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "dart-goblin",
+            "clearance": -0.725864466539984,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          }
+        ]
+      },
+      "new_action": "musketeer [14, 27]",
+      "reason": "Defend visible dart-goblin",
+      "new_ranged_safety": {
+        "allowed": true,
+        "reason": "All observed threat clearances passed",
+        "ready_horizon_seconds": 1.646508699998958,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 3,
+        "limiting_threats": [
+          {
+            "card": "dart-goblin",
+            "clearance": 6.069019485737145,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "dart-goblin",
+            "clearance": 7.009912120127727,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "dart-goblin",
+            "clearance": 7.074414141477848,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "action_id": 3958,
+          "card": "musketeer",
+          "tile": [
+            14,
+            27
+          ],
+          "score": 3.949098461866379,
+          "neural_log_score": -8.667230606079102,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              13.92451161146164,
+              25.481212391760202
+            ],
+            "projected_threat": [
+              13.92451161146164,
+              14.712384551763535
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.646508699998958,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 3,
+              "limiting_threats": [
+                {
+                  "card": "dart-goblin",
+                  "clearance": 6.069019485737145,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "dart-goblin",
+                  "clearance": 7.009912120127727,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "dart-goblin",
+                  "clearance": 7.074414141477848,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [14, 27]"
+        },
+        {
+          "action_id": 3938,
+          "card": "musketeer",
+          "tile": [
+            12,
+            26
+          ],
+          "score": 3.7368473052978515,
+          "neural_log_score": -9.539408683776855,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              13.762285947799683,
+              24.477711468245836
+            ],
+            "projected_threat": [
+              13.762285947799683,
+              13.708883628249168
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.646508699998958,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 3,
+              "limiting_threats": [
+                {
+                  "card": "dart-goblin",
+                  "clearance": 5.231674657706969,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "dart-goblin",
+                  "clearance": 6.19798308011215,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "dart-goblin",
+                  "clearance": 6.294125431079132,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [12, 26]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 531,
+      "source_sha256": "f1b41ad81a68fe2d9132a45698e686801e9d9dc5e19dac9080d1ab71b1babb66",
+      "old_action": "skeletons [14, 19]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [14, 19]",
+      "reason": "Defend visible heal-spirit",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4390,
+          "card": "skeletons",
+          "tile": [
+            14,
+            19
+          ],
+          "score": 4.023341535925865,
+          "neural_log_score": -7.049726963043213,
+          "reason": "Defend visible heal-spirit",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.434673190116882,
+              18.68659846484661
+            ],
+            "projected_threat": [
+              14.434673190116882,
+              17.68659846484661
+            ]
+          },
+          "action": "skeletons [14, 19]"
+        },
+        {
+          "action_id": 4371,
+          "card": "skeletons",
+          "tile": [
+            13,
+            18
+          ],
+          "score": 3.93968281686306,
+          "neural_log_score": -7.67887544631958,
+          "reason": "Defend visible heal-spirit",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              12.64242373406887,
+              18.519964262843132
+            ],
+            "projected_threat": [
+              13.64242373406887,
+              17.519964262843132
+            ]
+          },
+          "action": "skeletons [13, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 555,
+      "source_sha256": "77490ab6011c52197bd84e7798a02d805d4e82d7f746018d8e89a6cfe8257214",
+      "old_action": "cannon [10, 21]",
+      "old_ranged_safety": null,
+      "new_action": "cannon [10, 21]",
+      "reason": "Defend visible guard",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 1542,
+          "card": "cannon",
+          "tile": [
+            10,
+            21
+          ],
+          "score": 4.041986842155457,
+          "neural_log_score": -6.844814777374268,
+          "reason": "Defend visible guard",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              10.0,
+              21.0
+            ],
+            "projected_threat": [
+              13.92828271949497,
+              15.81271124274507
+            ]
+          },
+          "action": "cannon [10, 21]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 564,
+      "source_sha256": "6c2ff50d6d228325b59bbcd6e74c5891122cf2c6e896a48242fe3e0d75e32c40",
+      "old_action": "minions [13, 18]",
+      "old_ranged_safety": null,
+      "new_action": "minions [13, 18]",
+      "reason": "Defend visible guard",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 3219,
+          "card": "minions",
+          "tile": [
+            13,
+            18
+          ],
+          "score": 4.262929400205612,
+          "neural_log_score": -6.394245147705078,
+          "reason": "Defend visible guard",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.197092324495316,
+              18.0
+            ],
+            "projected_threat": [
+              14.197092324495316,
+              15.372345060110092
+            ]
+          },
+          "action": "minions [13, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 611,
+      "source_sha256": "f338ae4dba8515d5f2a247c8b5263bb08eb0798cd0eebbb38e6ac9f1f6f83aa2",
+      "old_action": "knight [12, 18]",
+      "old_ranged_safety": null,
+      "new_action": "knight [12, 18]",
+      "reason": "Defend visible spear-goblin",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2642,
+          "card": "knight",
+          "tile": [
+            12,
+            18
+          ],
+          "score": 3.3607314300537108,
+          "neural_log_score": -7.990857124328613,
+          "reason": "Defend visible spear-goblin",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              12.342061996459961,
+              18.0
+            ],
+            "projected_threat": [
+              13.342061996459961,
+              13.124851010739803
+            ]
+          },
+          "action": "knight [12, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 633,
+      "source_sha256": "cfca4d7861654c7aa24d2dc8f707e2805a2a857e5490e5ed12f58981901478cc",
+      "old_action": "musketeer [11, 18]",
+      "old_ranged_safety": {
+        "allowed": false,
+        "reason": "An enemy can close on this ranged deployment before it is ready",
+        "ready_horizon_seconds": 1.641034399998898,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 2,
+        "limiting_threats": [
+          {
+            "card": "goblins",
+            "clearance": -2.233982927352364,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "archers",
+            "clearance": 0.5268100995585012,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          }
+        ]
+      },
+      "new_action": "musketeer [12, 25]",
+      "reason": "Defend visible goblin",
+      "new_ranged_safety": {
+        "allowed": true,
+        "reason": "All observed threat clearances passed",
+        "ready_horizon_seconds": 1.641034399998898,
+        "minimum_clearance_tiles": 4.25,
+        "threats_checked": 2,
+        "limiting_threats": [
+          {
+            "card": "goblins",
+            "clearance": 4.577113973215408,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          },
+          {
+            "card": "archers",
+            "clearance": 6.658598183935236,
+            "required": 4.25,
+            "motion_trusted": false,
+            "recently_lost": false
+          }
+        ]
+      },
+      "candidates": [
+        {
+          "action_id": 3920,
+          "card": "musketeer",
+          "tile": [
+            12,
+            25
+          ],
+          "score": 3.8194718056917187,
+          "neural_log_score": -9.065973281860352,
+          "reason": "Defend visible goblin",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              12.216391444206238,
+              24.97505842119921
+            ],
+            "projected_threat": [
+              12.216391444206238,
+              14.223748341202736
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.641034399998898,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 2,
+              "limiting_threats": [
+                {
+                  "card": "goblins",
+                  "clearance": 4.577113973215408,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "archers",
+                  "clearance": 6.658598183935236,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [12, 25]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 654,
+      "source_sha256": "5a40c331106c4abdb038a3f19d03327f8ea37ce751a6e4cc5112d58ab1dc7833",
+      "old_action": "skeletons [12, 18]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [12, 18]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4370,
+          "card": "skeletons",
+          "tile": [
+            12,
+            18
+          ],
+          "score": 3.3857780396938324,
+          "neural_log_score": -6.618556976318359,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              12.28962755203247,
+              18.0
+            ],
+            "projected_threat": [
+              13.28962755203247,
+              14.326312988996506
+            ]
+          },
+          "action": "skeletons [12, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 663,
+      "source_sha256": "57685cbd9e1e52a8185c998cf58c78f398ddf451c3282fc8a0d247a55e0c3376",
+      "old_action": "cannon [10, 21]",
+      "old_ranged_safety": null,
+      "new_action": "cannon [10, 21]",
+      "reason": "Defend visible knight",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 1542,
+          "card": "cannon",
+          "tile": [
+            10,
+            21
+          ],
+          "score": 4.309502277374267,
+          "neural_log_score": -6.290927410125732,
+          "reason": "Defend visible knight",
+          "positioning": {
+            "rule": "threat-side central building pull",
+            "preferred_tile": [
+              10.0,
+              21.0
+            ],
+            "projected_threat": [
+              12.365919761310268,
+              15.448171384034646
+            ]
+          },
+          "action": "cannon [10, 21]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 672,
+      "source_sha256": "d17778bea937bbf8597305d610f8fcc765d036eec8880394ab064d2fa061fd1a",
+      "old_action": "minions [12, 18]",
+      "old_ranged_safety": null,
+      "new_action": "minions [12, 18]",
+      "reason": "Defend visible musketeer",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 3218,
+          "card": "minions",
+          "tile": [
+            12,
+            18
+          ],
+          "score": 2.938360732793808,
+          "neural_log_score": -10.165238380432129,
+          "reason": "Defend visible musketeer",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              12.388684570789337,
+              18.0
+            ],
+            "projected_threat": [
+              13.388684570789337,
+              15.257899016141891
+            ]
+          },
+          "action": "minions [12, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 681,
+      "source_sha256": "cdf9e20f49688954c9b09d4ba4b2af51e1f8b8f961ee5baca3428a297ff0b6d9",
+      "old_action": "knight [14, 18]",
+      "old_ranged_safety": null,
+      "new_action": "knight [14, 18]",
+      "reason": "Defend visible bomber",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 2644,
+          "card": "knight",
+          "tile": [
+            14,
+            18
+          ],
+          "score": 4.621944732666016,
+          "neural_log_score": -4.725690841674805,
+          "reason": "Defend visible bomber",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              13.553863595631801,
+              18.0
+            ],
+            "projected_threat": [
+              14.553863595631801,
+              14.6830814615264
+            ]
+          },
+          "action": "knight [14, 18]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 705,
+      "source_sha256": "911f43f84eb572fcb47e74ef8323ae14631902503419f40852c92509c19e9cf2",
+      "old_action": "battle-ram [3, 19]",
+      "old_ranged_safety": null,
+      "new_action": "battle-ram [3, 19]",
+      "reason": "Pressure with configured win condition",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 923,
+          "card": "battle-ram",
+          "tile": [
+            3,
+            19
+          ],
+          "score": 3.009072570800781,
+          "neural_log_score": -6.136592864990234,
+          "reason": "Pressure with configured win condition",
+          "positioning": {
+            "rule": "local legal placement",
+            "preferred_tile": [
+              3.0,
+              19.0
+            ],
+            "projected_threat": null
+          },
+          "action": "battle-ram [3, 19]"
+        }
+      ]
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "frame": 716,
+      "source_sha256": "6a7e0fce285613a9f373c271482c2e8598388a2bfffd47735633f186953346d2",
+      "old_action": "skeletons [14, 18]",
+      "old_ranged_safety": null,
+      "new_action": "skeletons [14, 18]",
+      "reason": "Defend visible dart-goblin",
+      "new_ranged_safety": null,
+      "candidates": [
+        {
+          "action_id": 4372,
+          "card": "skeletons",
+          "tile": [
+            14,
+            18
+          ],
+          "score": 4.454670944213867,
+          "neural_log_score": -4.94161319732666,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "same-lane melee interception",
+            "preferred_tile": [
+              14.294266521930695,
+              18.0
+            ],
+            "projected_threat": [
+              15.294266521930695,
+              13.203217029571533
+            ]
+          },
+          "action": "skeletons [14, 18]"
+        },
+        {
+          "action_id": 3924,
+          "card": "musketeer",
+          "tile": [
+            16,
+            25
+          ],
+          "score": 3.6290618896484377,
+          "neural_log_score": -10.886726379394531,
+          "reason": "Defend visible dart-goblin",
+          "positioning": {
+            "rule": "ranged backline selected against all enemy approach regions",
+            "preferred_tile": [
+              15.294266521930695,
+              23.953026149570942
+            ],
+            "projected_threat": [
+              15.294266521930695,
+              13.203217029571533
+            ],
+            "safety": {
+              "allowed": true,
+              "reason": "All observed threat clearances passed",
+              "ready_horizon_seconds": 1.6405653499998152,
+              "minimum_clearance_tiles": 4.25,
+              "threats_checked": 2,
+              "limiting_threats": [
+                {
+                  "card": "dart-goblin",
+                  "clearance": 5.618064977885493,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                },
+                {
+                  "card": "spear-goblins",
+                  "clearance": 6.182308069096881,
+                  "required": 4.25,
+                  "motion_trusted": false,
+                  "recently_lost": false
+                }
+              ]
+            }
+          },
+          "action": "musketeer [16, 25]"
+        }
+      ]
+    }
+  ],
+  "full_regression_tests_passed": 1130
+}

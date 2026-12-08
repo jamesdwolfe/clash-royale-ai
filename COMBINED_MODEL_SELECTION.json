@@ -1,0 +1,40 @@
+{
+  "created_at": "2026-12-08T17:39:27.347665+00:00",
+  "default_mode": "shadow",
+  "live_promoted": false,
+  "references": {
+    "shadow": "combined/combined-shadow-20261208-173751-216386/policy.json",
+    "combined": "combined/combined-combined-20261208-173751-cbe5a3/policy.json"
+  },
+  "components": {
+    "replay": "all-bc-20261208-081758-800c88/best.pt",
+    "board": "competitive-20261208-081355-b8f605/best.pt",
+    "replay_sha256": "4391257da4f90c8f88a7dd25c319df343c05b1b62833c557fdfdc05a8721f186",
+    "board_sha256": "5e895db1eb61a28b5704c51eee37c0ec15ffb28946735d98a00b7ec4ce92bca5"
+  },
+  "profile_compatibility": {
+    "profile": "mumu-starter-900x1600",
+    "supported": false,
+    "current_deck": [
+      "arrows",
+      "battle-ram",
+      "cannon",
+      "fireball",
+      "knight",
+      "minions",
+      "musketeer",
+      "skeletons"
+    ],
+    "required_deck": [
+      "archers",
+      "arrows",
+      "fireball",
+      "giant",
+      "knight",
+      "mini-pekka",
+      "minions",
+      "musketeer"
+    ]
+  },
+  "note": "No live launchers or deck profiles changed"
+}

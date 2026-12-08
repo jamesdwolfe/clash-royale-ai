@@ -1,0 +1,981 @@
+{
+  "created_at": "2026-12-08T05:40:01.297925+00:00",
+  "scope": "paired synthetic tactical coverage ablation",
+  "games_per_policy": 40,
+  "seed": 7000000,
+  "scenarios": [
+    "opening",
+    "air_with_ground_defenders",
+    "low_health_defense",
+    "split_pressure"
+  ],
+  "duration": 180,
+  "overtime": 120,
+  "confirmation_delay": 2.25,
+  "defense_strategy": "capability",
+  "summary": {
+    "legacy_count": {
+      "all": {
+        "games": 40,
+        "wins": 22,
+        "draws": 0,
+        "losses": 18,
+        "score": 0.55
+      },
+      "opening": {
+        "games": 10,
+        "wins": 6,
+        "draws": 0,
+        "losses": 4,
+        "score": 0.6
+      },
+      "air_with_ground_defenders": {
+        "games": 10,
+        "wins": 10,
+        "draws": 0,
+        "losses": 0,
+        "score": 1.0
+      },
+      "low_health_defense": {
+        "games": 10,
+        "wins": 2,
+        "draws": 0,
+        "losses": 8,
+        "score": 0.2
+      },
+      "split_pressure": {
+        "games": 10,
+        "wins": 4,
+        "draws": 0,
+        "losses": 6,
+        "score": 0.4
+      }
+    },
+    "capability": {
+      "all": {
+        "games": 40,
+        "wins": 22,
+        "draws": 0,
+        "losses": 18,
+        "score": 0.55
+      },
+      "opening": {
+        "games": 10,
+        "wins": 7,
+        "draws": 0,
+        "losses": 3,
+        "score": 0.7
+      },
+      "air_with_ground_defenders": {
+        "games": 10,
+        "wins": 9,
+        "draws": 0,
+        "losses": 1,
+        "score": 0.9
+      },
+      "low_health_defense": {
+        "games": 10,
+        "wins": 2,
+        "draws": 0,
+        "losses": 8,
+        "score": 0.2
+      },
+      "split_pressure": {
+        "games": 10,
+        "wins": 4,
+        "draws": 0,
+        "losses": 6,
+        "score": 0.4
+      }
+    }
+  },
+  "matches": {
+    "legacy_count": [
+      {
+        "seed": 7000000,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 56,
+        "first_action": 0,
+        "elapsed": 300.0,
+        "tower_hp_difference": 855.2741393396195
+      },
+      {
+        "seed": 7000000,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": -890.4749808189497
+      },
+      {
+        "seed": 7000001,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2244.1082116605803
+      },
+      {
+        "seed": 7000001,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1188.972947084855
+      },
+      {
+        "seed": 7000002,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 3300,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1981.8664719438734
+      },
+      {
+        "seed": 7000002,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 35,
+        "first_action": 3300,
+        "elapsed": 219.25,
+        "tower_hp_difference": -358.93300537915525
+      },
+      {
+        "seed": 7000003,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 4452,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1317.5247053300784
+      },
+      {
+        "seed": 7000003,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 57,
+        "first_action": 3840,
+        "elapsed": 300.0,
+        "tower_hp_difference": -768.0511816136478
+      },
+      {
+        "seed": 7000004,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 55,
+        "first_action": 0,
+        "elapsed": 300.0,
+        "tower_hp_difference": -229.52296798626753
+      },
+      {
+        "seed": 7000004,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 186.75,
+        "tower_hp_difference": 1332.4932447099213
+      },
+      {
+        "seed": 7000005,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 3690.2703802169863
+      },
+      {
+        "seed": 7000005,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2594.71517345181
+      },
+      {
+        "seed": 7000006,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 56,
+        "first_action": 3300,
+        "elapsed": 300.0,
+        "tower_hp_difference": -2017.8618678929963
+      },
+      {
+        "seed": 7000006,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3300,
+        "elapsed": 180.0,
+        "tower_hp_difference": -2099.0892052110894
+      },
+      {
+        "seed": 7000007,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3264,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2295.1328979186924
+      },
+      {
+        "seed": 7000007,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 57,
+        "first_action": 3264,
+        "elapsed": 300.0,
+        "tower_hp_difference": -260.08305258734026
+      },
+      {
+        "seed": 7000008,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 877.9655507338686
+      },
+      {
+        "seed": 7000008,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1474.576349895162
+      },
+      {
+        "seed": 7000009,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1742.0092296719329
+      },
+      {
+        "seed": 7000009,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1426.6191870986436
+      },
+      {
+        "seed": 7000010,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 31,
+        "first_action": 3300,
+        "elapsed": 201.5,
+        "tower_hp_difference": -1768.9932619901372
+      },
+      {
+        "seed": 7000010,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3876,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1887.0060531868044
+      },
+      {
+        "seed": 7000011,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3849,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1327.1660220661702
+      },
+      {
+        "seed": 7000011,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 55,
+        "first_action": 3273,
+        "elapsed": 300.0,
+        "tower_hp_difference": 197.69222582039504
+      },
+      {
+        "seed": 7000012,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1140.162398132495
+      },
+      {
+        "seed": 7000012,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 29,
+        "first_action": 0,
+        "elapsed": 198.5,
+        "tower_hp_difference": -1342.835727589149
+      },
+      {
+        "seed": 7000013,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 55,
+        "first_action": 0,
+        "elapsed": 300.0,
+        "tower_hp_difference": 509.422124599875
+      },
+      {
+        "seed": 7000013,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1928.2896106961675
+      },
+      {
+        "seed": 7000014,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 38,
+        "first_action": 3309,
+        "elapsed": 243.25,
+        "tower_hp_difference": 610.3689842834603
+      },
+      {
+        "seed": 7000014,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 27,
+        "first_action": 3309,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1073.2801757649036
+      },
+      {
+        "seed": 7000015,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 58,
+        "first_action": 4461,
+        "elapsed": 300.0,
+        "tower_hp_difference": -73.57922747428526
+      },
+      {
+        "seed": 7000015,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 36,
+        "first_action": 3273,
+        "elapsed": 230.75,
+        "tower_hp_difference": 1059.6960729314317
+      },
+      {
+        "seed": 7000016,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 29,
+        "first_action": 0,
+        "elapsed": 192.0,
+        "tower_hp_difference": -1470.4316858783109
+      },
+      {
+        "seed": 7000016,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2747.59292313835
+      },
+      {
+        "seed": 7000017,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 27,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1714.326915505278
+      },
+      {
+        "seed": 7000017,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2538.0609037456015
+      },
+      {
+        "seed": 7000018,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 4496,
+        "elapsed": 180.0,
+        "tower_hp_difference": -2140.264062288602
+      },
+      {
+        "seed": 7000018,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 56,
+        "first_action": 3309,
+        "elapsed": 300.0,
+        "tower_hp_difference": -1200.0
+      },
+      {
+        "seed": 7000019,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 3849,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1185.635629012344
+      },
+      {
+        "seed": 7000019,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3273,
+        "elapsed": 180.0,
+        "tower_hp_difference": -3204.9104785322397
+      }
+    ],
+    "capability": [
+      {
+        "seed": 7000000,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 47,
+        "first_action": 0,
+        "elapsed": 273.5,
+        "tower_hp_difference": 1381.802677886391
+      },
+      {
+        "seed": 7000000,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": -890.4749808189497
+      },
+      {
+        "seed": 7000001,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 33,
+        "first_action": 3885,
+        "elapsed": 214.0,
+        "tower_hp_difference": -105.70074212044352
+      },
+      {
+        "seed": 7000001,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 464,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2525.4776155474406
+      },
+      {
+        "seed": 7000002,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 3300,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1981.8664719438734
+      },
+      {
+        "seed": 7000002,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 35,
+        "first_action": 3300,
+        "elapsed": 219.25,
+        "tower_hp_difference": -358.93300537915525
+      },
+      {
+        "seed": 7000003,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 4452,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1317.5247053300784
+      },
+      {
+        "seed": 7000003,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 57,
+        "first_action": 3840,
+        "elapsed": 300.0,
+        "tower_hp_difference": -768.0511816136478
+      },
+      {
+        "seed": 7000004,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 56,
+        "first_action": 0,
+        "elapsed": 300.0,
+        "tower_hp_difference": 1170.117091694696
+      },
+      {
+        "seed": 7000004,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 186.75,
+        "tower_hp_difference": 1332.4932447099213
+      },
+      {
+        "seed": 7000005,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 27,
+        "first_action": 4489,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1727.5087927223112
+      },
+      {
+        "seed": 7000005,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 27,
+        "first_action": 4489,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2659.294372016773
+      },
+      {
+        "seed": 7000006,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 56,
+        "first_action": 3300,
+        "elapsed": 300.0,
+        "tower_hp_difference": -2017.8618678929963
+      },
+      {
+        "seed": 7000006,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3300,
+        "elapsed": 180.0,
+        "tower_hp_difference": -2099.0892052110894
+      },
+      {
+        "seed": 7000007,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3264,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2295.1328979186924
+      },
+      {
+        "seed": 7000007,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 57,
+        "first_action": 3264,
+        "elapsed": 300.0,
+        "tower_hp_difference": -260.08305258734026
+      },
+      {
+        "seed": 7000008,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2064.1800143677387
+      },
+      {
+        "seed": 7000008,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 25,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1474.576349895162
+      },
+      {
+        "seed": 7000009,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3876,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2939.041533523699
+      },
+      {
+        "seed": 7000009,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3876,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2281.7425452479524
+      },
+      {
+        "seed": 7000010,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 31,
+        "first_action": 3300,
+        "elapsed": 201.5,
+        "tower_hp_difference": -1768.9932619901372
+      },
+      {
+        "seed": 7000010,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3876,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1887.0060531868044
+      },
+      {
+        "seed": 7000011,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3849,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1327.1660220661702
+      },
+      {
+        "seed": 7000011,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 55,
+        "first_action": 3273,
+        "elapsed": 300.0,
+        "tower_hp_difference": 197.69222582039504
+      },
+      {
+        "seed": 7000012,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 1140.162398132495
+      },
+      {
+        "seed": 7000012,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 57,
+        "first_action": 0,
+        "elapsed": 300.0,
+        "tower_hp_difference": -207.87008149400435
+      },
+      {
+        "seed": 7000013,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 4496,
+        "elapsed": 180.0,
+        "tower_hp_difference": 621.7161985279678
+      },
+      {
+        "seed": 7000013,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3885,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2131.1150862313025
+      },
+      {
+        "seed": 7000014,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3309,
+        "elapsed": 180.0,
+        "tower_hp_difference": 546.5603515298071
+      },
+      {
+        "seed": 7000014,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 3309,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1073.2801757649036
+      },
+      {
+        "seed": 7000015,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": -1.0,
+        "plays": 58,
+        "first_action": 4461,
+        "elapsed": 300.0,
+        "tower_hp_difference": -73.57922747428526
+      },
+      {
+        "seed": 7000015,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "pressure",
+        "outcome": 1.0,
+        "plays": 37,
+        "first_action": 3273,
+        "elapsed": 234.75,
+        "tower_hp_difference": 1059.6960729314317
+      },
+      {
+        "seed": 7000016,
+        "side": 0,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 29,
+        "first_action": 0,
+        "elapsed": 192.0,
+        "tower_hp_difference": -1470.4316858783109
+      },
+      {
+        "seed": 7000016,
+        "side": 1,
+        "scenario": "opening",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 26,
+        "first_action": 0,
+        "elapsed": 180.0,
+        "tower_hp_difference": 2747.59292313835
+      },
+      {
+        "seed": 7000017,
+        "side": 0,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 59,
+        "first_action": 3876,
+        "elapsed": 300.0,
+        "tower_hp_difference": 1524.0092872983184
+      },
+      {
+        "seed": 7000017,
+        "side": 1,
+        "scenario": "air_with_ground_defenders",
+        "opponent": "balanced",
+        "outcome": 1.0,
+        "plays": 27,
+        "first_action": 3876,
+        "elapsed": 180.0,
+        "tower_hp_difference": 4038.2575459298837
+      },
+      {
+        "seed": 7000018,
+        "side": 0,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 4496,
+        "elapsed": 180.0,
+        "tower_hp_difference": -2140.264062288602
+      },
+      {
+        "seed": 7000018,
+        "side": 1,
+        "scenario": "low_health_defense",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 56,
+        "first_action": 3309,
+        "elapsed": 300.0,
+        "tower_hp_difference": -1200.0
+      },
+      {
+        "seed": 7000019,
+        "side": 0,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 26,
+        "first_action": 3849,
+        "elapsed": 180.0,
+        "tower_hp_difference": -1185.635629012344
+      },
+      {
+        "seed": 7000019,
+        "side": 1,
+        "scenario": "split_pressure",
+        "opponent": "balanced",
+        "outcome": -1.0,
+        "plays": 27,
+        "first_action": 3273,
+        "elapsed": 180.0,
+        "tower_hp_difference": -3452.620418340197
+      }
+    ]
+  },
+  "live_win_rate": null,
+  "live_inputs_sent": 0,
+  "note": "Same public-state tactics with only defender coverage changed. No neural prior. Includes synthetic mid-battle starts; not a live win rate or an independent-match interval."
+}

@@ -1,0 +1,1619 @@
+{
+  "created_at": "2026-12-08T21:53:13.352655+00:00",
+  "sessions": [
+    {
+      "session": "session-20261208-213704-4219ea",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 33,
+      "plays_confirmed": 33,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "knight": 7,
+        "minions": 6,
+        "arrows": 1,
+        "skeletons": 6,
+        "cannon": 5,
+        "battle-ram": 4,
+        "musketeer": 4
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 76,
+        "Save elixir for a useful play": 287
+      },
+      "latency": {},
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-213635-ce23c1",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 3,
+      "plays_confirmed": 2,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "minions": 1,
+        "knight": 1,
+        "skeletons": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 8
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 11,
+          "p50": 1.8266999977640808,
+          "p95": 2.5840499947662465,
+          "p99": 2.76664999400964,
+          "max": 2.8122999938204885,
+          "total_samples": 11
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 3,
+          "p50": 240.8854999957839,
+          "p95": 258.3883399987826,
+          "p99": 259.94414799904916,
+          "max": 260.3330999991158,
+          "total_samples": 3
+        },
+        "card_input_ms": {
+          "samples": 3,
+          "p50": 186.52139999903738,
+          "p95": 194.59287000936456,
+          "p99": 195.31033401028253,
+          "max": 195.48970001051202,
+          "total_samples": 3
+        },
+        "gesture_transport_ms": {
+          "samples": 3,
+          "p50": 163.88170000573155,
+          "p95": 165.5653300040285,
+          "p99": 165.71498600387713,
+          "max": 165.75240000383928,
+          "total_samples": 3
+        },
+        "capture_ms": {
+          "samples": 128,
+          "p50": 179.12049999722512,
+          "p95": 221.75073999896986,
+          "p99": 307.80061999234044,
+          "max": 324.3642000015825,
+          "total_samples": 128
+        },
+        "perception_ms": {
+          "samples": 128,
+          "p50": 5.475,
+          "p95": 57.979,
+          "p99": 69.82820000000004,
+          "max": 73.11,
+          "total_samples": 128
+        },
+        "observation_age_ms": {
+          "samples": 128,
+          "p50": 215.98315000301227,
+          "p95": 247.56329999363513,
+          "p99": 312.1370709945042,
+          "max": 381.2281999998959,
+          "total_samples": 128
+        },
+        "confirmation_ms": {
+          "samples": 2,
+          "p50": 1919.5881999985431,
+          "p95": 1997.3632299886958,
+          "p99": 2004.2765659878205,
+          "max": 2006.0048999876017,
+          "total_samples": 2
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-213135-be8363",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 41,
+      "plays_confirmed": 40,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "battle-ram": 5,
+        "knight": 8,
+        "cannon": 8,
+        "skeletons": 8,
+        "minions": 7,
+        "musketeer": 3,
+        "arrows": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 71,
+        "Save elixir for a useful play": 366,
+        "No safe ranged deployment for musketeer": 1
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 479,
+          "p50": 2.027700000326149,
+          "p95": 5.166459998872594,
+          "p99": 11.678917995013752,
+          "max": 25.316400002338924,
+          "total_samples": 479
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 41,
+          "p50": 252.6361999916844,
+          "p95": 365.33760000020266,
+          "p99": 380.6653200066649,
+          "max": 389.1318000096362,
+          "total_samples": 41
+        },
+        "card_input_ms": {
+          "samples": 41,
+          "p50": 184.87180001102388,
+          "p95": 206.36070000182372,
+          "p99": 265.14968000119563,
+          "max": 299.6270000003278,
+          "total_samples": 41
+        },
+        "gesture_transport_ms": {
+          "samples": 41,
+          "p50": 158.0307999975048,
+          "p95": 172.45399999956135,
+          "p99": 241.36551999545202,
+          "max": 275.34239999658894,
+          "total_samples": 41
+        },
+        "capture_ms": {
+          "samples": 1192,
+          "p50": 179.95560000417754,
+          "p95": 202.89735999758705,
+          "p99": 313.1291130064346,
+          "max": 435.77929999446496,
+          "total_samples": 1192
+        },
+        "perception_ms": {
+          "samples": 1192,
+          "p50": 56.72,
+          "p95": 100.70300000000009,
+          "p99": 162.16999999999993,
+          "max": 367.51,
+          "total_samples": 1192
+        },
+        "observation_age_ms": {
+          "samples": 1192,
+          "p50": 235.67635000654263,
+          "p95": 319.4777600030648,
+          "p99": 384.4914589989635,
+          "max": 570.9505999984685,
+          "total_samples": 1192
+        },
+        "confirmation_ms": {
+          "samples": 40,
+          "p50": 2048.4387500036974,
+          "p95": 2278.046129993162,
+          "p99": 2675.458196009422,
+          "max": 2755.335500012734,
+          "total_samples": 40
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-213037-5b61d0",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 2,
+      "plays_confirmed": 1,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "battle-ram": 1,
+        "skeletons": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 4,
+        "Save elixir for a useful play": 41
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 47,
+          "p50": 2.2007999941706657,
+          "p95": 3.529470002104062,
+          "p99": 5.666059991053768,
+          "max": 7.291699992492795,
+          "total_samples": 47
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 2,
+          "p50": 242.69619999540737,
+          "p95": 243.26985999578028,
+          "p99": 243.32085199581343,
+          "max": 243.33359999582171,
+          "total_samples": 2
+        },
+        "card_input_ms": {
+          "samples": 2,
+          "p50": 184.2314500026987,
+          "p95": 185.22059501046897,
+          "p99": 185.30851901115966,
+          "max": 185.33050001133233,
+          "total_samples": 2
+        },
+        "gesture_transport_ms": {
+          "samples": 2,
+          "p50": 159.43669999251142,
+          "p95": 159.9538399881567,
+          "p99": 159.9998079877696,
+          "max": 160.01129998767283,
+          "total_samples": 2
+        },
+        "capture_ms": {
+          "samples": 200,
+          "p50": 181.16045000351733,
+          "p95": 201.97426499653375,
+          "p99": 280.57273400452675,
+          "max": 319.7078999946825,
+          "total_samples": 200
+        },
+        "perception_ms": {
+          "samples": 200,
+          "p50": 56.06,
+          "p95": 77.425,
+          "p99": 96.27099999999919,
+          "max": 203.06,
+          "total_samples": 200
+        },
+        "observation_age_ms": {
+          "samples": 200,
+          "p50": 236.16710000351304,
+          "p95": 267.628025005979,
+          "p99": 365.7730389945208,
+          "max": 380.5424000020139,
+          "total_samples": 200
+        },
+        "confirmation_ms": {
+          "samples": 1,
+          "p50": 2049.964899997576,
+          "p95": 2049.964899997576,
+          "p99": 2049.964899997576,
+          "max": 2049.964899997576,
+          "total_samples": 1
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-212654-ea2e3c",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 29,
+      "plays_confirmed": 29,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "knight": 6,
+        "minions": 3,
+        "skeletons": 5,
+        "arrows": 2,
+        "cannon": 4,
+        "battle-ram": 5,
+        "musketeer": 4
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 340,
+        "Observe confirmed deployment": 54
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 423,
+          "p50": 1.9570000004023314,
+          "p95": 5.571280003641732,
+          "p99": 13.4607619987218,
+          "max": 50.57500000111759,
+          "total_samples": 423
+        },
+        "capture_ms": {
+          "samples": 667,
+          "p50": 178.81209999904968,
+          "p95": 204.7990999941248,
+          "p99": 311.8609900007145,
+          "max": 380.5879999999888,
+          "total_samples": 667
+        },
+        "perception_ms": {
+          "samples": 667,
+          "p50": 56.63,
+          "p95": 146.302,
+          "p99": 177.9788000000001,
+          "max": 346.92,
+          "total_samples": 667
+        },
+        "observation_age_ms": {
+          "samples": 667,
+          "p50": 236.26179998973384,
+          "p95": 341.8094699984066,
+          "p99": 408.19511800480564,
+          "max": 523.0788999906508,
+          "total_samples": 667
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 29,
+          "p50": 251.9694999937201,
+          "p95": 350.21520000009326,
+          "p99": 384.33345599973103,
+          "max": 394.5960999990348,
+          "total_samples": 29
+        },
+        "card_input_ms": {
+          "samples": 29,
+          "p50": 189.0172999992501,
+          "p95": 207.6348400034476,
+          "p99": 208.5807120008394,
+          "max": 208.7415999994846,
+          "total_samples": 29
+        },
+        "gesture_transport_ms": {
+          "samples": 29,
+          "p50": 158.90949999447912,
+          "p95": 170.3089600050589,
+          "p99": 172.17324800265487,
+          "max": 172.8175000025658,
+          "total_samples": 29
+        },
+        "confirmation_ms": {
+          "samples": 29,
+          "p50": 1979.2327999894042,
+          "p95": 2163.2421600050293,
+          "p99": 2250.8821040054318,
+          "max": 2281.053700004122,
+          "total_samples": 29
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-212308-63b273",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 28,
+      "plays_confirmed": 28,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "battle-ram": 5,
+        "skeletons": 5,
+        "cannon": 4,
+        "knight": 5,
+        "minions": 5,
+        "musketeer": 4
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 71,
+        "Save elixir for a useful play": 342
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 441,
+          "p50": 2.088899986119941,
+          "p95": 4.0283999987877905,
+          "p99": 6.6365999984555035,
+          "max": 11.596700001973659,
+          "total_samples": 441
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 28,
+          "p50": 249.2186000017682,
+          "p95": 275.1925350006786,
+          "p99": 295.98842100342154,
+          "max": 303.08070000319276,
+          "total_samples": 28
+        },
+        "card_input_ms": {
+          "samples": 28,
+          "p50": 183.10599999676924,
+          "p95": 209.4429699995089,
+          "p99": 218.16809899624786,
+          "max": 218.81239999493118,
+          "total_samples": 28
+        },
+        "gesture_transport_ms": {
+          "samples": 28,
+          "p50": 155.26179999869782,
+          "p95": 184.18865999483384,
+          "p99": 193.6611019964039,
+          "max": 194.73499999730848,
+          "total_samples": 28
+        },
+        "capture_ms": {
+          "samples": 691,
+          "p50": 179.7597999975551,
+          "p95": 200.35415000165813,
+          "p99": 295.5896600018605,
+          "max": 345.70230000826996,
+          "total_samples": 691
+        },
+        "perception_ms": {
+          "samples": 691,
+          "p50": 57.24,
+          "p95": 79.755,
+          "p99": 95.34700000000004,
+          "max": 228.97,
+          "total_samples": 691
+        },
+        "observation_age_ms": {
+          "samples": 691,
+          "p50": 237.81160000362433,
+          "p95": 273.7403999999515,
+          "p99": 384.2904499950238,
+          "max": 418.17070000979584,
+          "total_samples": 691
+        },
+        "confirmation_ms": {
+          "samples": 28,
+          "p50": 2060.7952999998815,
+          "p95": 2190.2798750074,
+          "p99": 2532.1849600000132,
+          "max": 2656.3584999967134,
+          "total_samples": 28
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-212014-7b649b",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 23,
+      "plays_confirmed": 23,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "skeletons": 5,
+        "knight": 5,
+        "battle-ram": 4,
+        "minions": 4,
+        "cannon": 3,
+        "musketeer": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 314,
+        "Observe confirmed deployment": 50
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 387,
+          "p50": 2.251300000352785,
+          "p95": 4.019889998016879,
+          "p99": 17.445796003448773,
+          "max": 24.73759998974856,
+          "total_samples": 387
+        },
+        "capture_ms": {
+          "samples": 592,
+          "p50": 180.24940000032075,
+          "p95": 198.46843000195804,
+          "p99": 299.7931469955074,
+          "max": 342.4174999963725,
+          "total_samples": 592
+        },
+        "perception_ms": {
+          "samples": 592,
+          "p50": 57.965,
+          "p95": 87.19699999999993,
+          "p99": 112.06490000000021,
+          "max": 239.41,
+          "total_samples": 592
+        },
+        "observation_age_ms": {
+          "samples": 592,
+          "p50": 238.9182500046445,
+          "p95": 283.69431500686903,
+          "p99": 392.33149900232104,
+          "max": 422.3356000002241,
+          "total_samples": 592
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 23,
+          "p50": 253.4120000054827,
+          "p95": 277.4362500029383,
+          "p99": 284.21829601051286,
+          "max": 285.99110001232475,
+          "total_samples": 23
+        },
+        "card_input_ms": {
+          "samples": 23,
+          "p50": 183.27639999915846,
+          "p95": 197.16031999560073,
+          "p99": 204.35888799169334,
+          "max": 206.33439999073744,
+          "total_samples": 23
+        },
+        "gesture_transport_ms": {
+          "samples": 23,
+          "p50": 155.38009999727365,
+          "p95": 168.68838000373216,
+          "p99": 174.79344599909382,
+          "max": 176.40399999800138,
+          "total_samples": 23
+        },
+        "confirmation_ms": {
+          "samples": 23,
+          "p50": 2037.2662000008859,
+          "p95": 2211.7583399973228,
+          "p99": 2418.340315993992,
+          "max": 2474.6695999929216,
+          "total_samples": 23
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-211804-4f5c81",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 11,
+      "plays_confirmed": 11,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "battle-ram": 3,
+        "minions": 2,
+        "skeletons": 2,
+        "musketeer": 2,
+        "knight": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 26,
+        "Save elixir for a useful play": 252
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 289,
+          "p50": 2.1829000033903867,
+          "p95": 3.394319990184158,
+          "p99": 6.100883987965081,
+          "max": 17.84840000618715,
+          "total_samples": 289
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 11,
+          "p50": 251.0887999960687,
+          "p95": 282.82220000983216,
+          "p99": 285.84204001235776,
+          "max": 286.59700001298916,
+          "total_samples": 11
+        },
+        "card_input_ms": {
+          "samples": 11,
+          "p50": 179.80759999773,
+          "p95": 190.61949999741046,
+          "p99": 193.5121399917989,
+          "max": 194.23529999039602,
+          "total_samples": 11
+        },
+        "gesture_transport_ms": {
+          "samples": 11,
+          "p50": 152.23810001043603,
+          "p95": 163.31434999301564,
+          "p99": 163.5162299935473,
+          "max": 163.56669999368023,
+          "total_samples": 11
+        },
+        "capture_ms": {
+          "samples": 393,
+          "p50": 178.86989998805802,
+          "p95": 195.7773200032534,
+          "p99": 299.98716400179546,
+          "max": 322.3468999931356,
+          "total_samples": 393
+        },
+        "perception_ms": {
+          "samples": 393,
+          "p50": 57.33,
+          "p95": 80.826,
+          "p99": 100.80919999999983,
+          "max": 198.11,
+          "total_samples": 393
+        },
+        "observation_age_ms": {
+          "samples": 393,
+          "p50": 237.34690000128467,
+          "p95": 265.37902000709437,
+          "p99": 368.4889000008113,
+          "max": 390.4921000066679,
+          "total_samples": 393
+        },
+        "confirmation_ms": {
+          "samples": 11,
+          "p50": 1963.8562000036472,
+          "p95": 2055.993549998675,
+          "p99": 2070.6132699982845,
+          "max": 2074.268199998187,
+          "total_samples": 11
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-211331-09e0ff",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 28,
+      "plays_confirmed": 28,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "battle-ram": 6,
+        "knight": 5,
+        "skeletons": 5,
+        "cannon": 3,
+        "minions": 5,
+        "musketeer": 3,
+        "arrows": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 48,
+        "Save elixir for a useful play": 335,
+        "No safe ranged deployment for musketeer": 1
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 412,
+          "p50": 2.1342500040191226,
+          "p95": 3.6888099988573217,
+          "p99": 7.1247229950677085,
+          "max": 11.92540000192821,
+          "total_samples": 412
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 28,
+          "p50": 257.8337500017369,
+          "p95": 283.7867649985128,
+          "p99": 348.616351006931,
+          "max": 370.99360000866,
+          "total_samples": 28
+        },
+        "card_input_ms": {
+          "samples": 28,
+          "p50": 183.54715000168653,
+          "p95": 236.98236999771316,
+          "p99": 267.95302500453545,
+          "max": 271.9686000054935,
+          "total_samples": 28
+        },
+        "gesture_transport_ms": {
+          "samples": 28,
+          "p50": 155.06060000188882,
+          "p95": 210.45101000199784,
+          "p99": 243.34603200375568,
+          "max": 247.03650000446942,
+          "total_samples": 28
+        },
+        "capture_ms": {
+          "samples": 646,
+          "p50": 182.15950000012526,
+          "p95": 202.3998750046303,
+          "p99": 273.1748299927852,
+          "max": 306.2064999976428,
+          "total_samples": 646
+        },
+        "perception_ms": {
+          "samples": 646,
+          "p50": 58.239999999999995,
+          "p95": 82.55250000000001,
+          "p99": 96.6985,
+          "max": 206.09,
+          "total_samples": 646
+        },
+        "observation_age_ms": {
+          "samples": 646,
+          "p50": 242.14555000071414,
+          "p95": 277.8951250038517,
+          "p99": 344.3347200023708,
+          "max": 391.1542999994708,
+          "total_samples": 646
+        },
+        "confirmation_ms": {
+          "samples": 28,
+          "p50": 1906.727099994896,
+          "p95": 2140.893130008044,
+          "p99": 2176.154268998507,
+          "max": 2185.891899993294,
+          "total_samples": 28
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-211310-cd06c2",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 0,
+      "plays_confirmed": 0,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {},
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {},
+      "latency": {
+        "capture_ms": {
+          "samples": 87,
+          "p50": 180.9921999956714,
+          "p95": 207.16058000252815,
+          "p99": 383.38839999312825,
+          "max": 1240.43000000529,
+          "total_samples": 87
+        },
+        "perception_ms": {
+          "samples": 87,
+          "p50": 1.74,
+          "p95": 72.627,
+          "p99": 75.65259999999999,
+          "max": 76.16,
+          "total_samples": 87
+        },
+        "observation_age_ms": {
+          "samples": 87,
+          "p50": 192.93579999066424,
+          "p95": 256.32972000166774,
+          "p99": 408.6682059956371,
+          "max": 1243.6146000109147,
+          "total_samples": 87
+        },
+        "inference_ms": {
+          "samples": 26,
+          "p50": 2.2491000054287724,
+          "p95": 2.691575002245372,
+          "p99": 63.77947499640868,
+          "max": 84.13649999420159,
+          "total_samples": 26
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-184202-9d795a",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 7,
+      "plays_confirmed": 7,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "musketeer": 2,
+        "cannon": 1,
+        "minions": 1,
+        "knight": 1,
+        "skeletons": 1,
+        "battle-ram": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 19,
+        "Save elixir for a useful play": 35,
+        "Waiting for readable board": 2
+      },
+      "latency": {},
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-183831-e4964f",
+      "model": "all/all-bc-20261208-081758-800c88/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 23,
+      "plays_confirmed": 22,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "knight": 5,
+        "battle-ram": 2,
+        "skeletons": 5,
+        "cannon": 4,
+        "minions": 4,
+        "arrows": 1,
+        "musketeer": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 202,
+        "Observe confirmed deployment": 40
+      },
+      "latency": {
+        "capture_ms": {
+          "samples": 767,
+          "p50": 181.82630000228528,
+          "p95": 202.96220000018363,
+          "p99": 295.0835239968732,
+          "max": 363.8519000087399,
+          "total_samples": 767
+        },
+        "perception_ms": {
+          "samples": 767,
+          "p50": 56.92,
+          "p95": 167.30499999999992,
+          "p99": 244.58560000000062,
+          "max": 371.59,
+          "total_samples": 767
+        },
+        "observation_age_ms": {
+          "samples": 767,
+          "p50": 241.27769999904558,
+          "p95": 360.4053400005796,
+          "p99": 500.1078240043718,
+          "max": 637.0345999894198,
+          "total_samples": 767
+        },
+        "inference_ms": {
+          "samples": 265,
+          "p50": 3.291700006229803,
+          "p95": 11.089599999831984,
+          "p99": 21.224703999469078,
+          "max": 26.13260000362061,
+          "total_samples": 265
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 23,
+          "p50": 331.1866000003647,
+          "p95": 366.38586999761174,
+          "p99": 449.6992379924633,
+          "max": 473.00099999119993,
+          "total_samples": 23
+        },
+        "card_input_ms": {
+          "samples": 23,
+          "p50": 186.63110000488814,
+          "p95": 207.2815599894966,
+          "p99": 216.40726999932667,
+          "max": 218.90130000247154,
+          "total_samples": 23
+        },
+        "gesture_transport_ms": {
+          "samples": 23,
+          "p50": 152.16749999672174,
+          "p95": 171.35552000108873,
+          "p99": 179.4453260069713,
+          "max": 181.59400000877213,
+          "total_samples": 23
+        },
+        "confirmation_ms": {
+          "samples": 22,
+          "p50": 2102.5365500026965,
+          "p95": 2663.7569499951496,
+          "p99": 2673.9841419925506,
+          "max": 2674.660299991956,
+          "total_samples": 22
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-181835-3dcf47",
+      "model": "combined/combined-combined-20261208-180641-17c919/policy.json",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 9,
+      "plays_confirmed": 8,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "cannon": 1,
+        "knight": 2,
+        "skeletons": 2,
+        "musketeer": 2,
+        "fireball": 1,
+        "arrows": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Replay proposals + bounded board reranking": 123
+      },
+      "latency": {},
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-081909-4e1aba",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 55,
+      "plays_confirmed": 54,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "musketeer": 5,
+        "knight": 10,
+        "skeletons": 10,
+        "arrows": 7,
+        "cannon": 9,
+        "minions": 9,
+        "battle-ram": 5
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 98,
+        "Save elixir for a useful play": 221
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 374,
+          "p50": 1.9841499997710343,
+          "p95": 3.8732950022676897,
+          "p99": 7.1385100002225865,
+          "max": 18.950800003949553,
+          "total_samples": 374
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 55,
+          "p50": 276.8327000012505,
+          "p95": 338.47681999759493,
+          "p99": 461.90365000264137,
+          "max": 463.7707000001683,
+          "total_samples": 55
+        },
+        "card_input_ms": {
+          "samples": 55,
+          "p50": 185.76240000402322,
+          "p95": 201.48293000165722,
+          "p99": 207.8789359991788,
+          "max": 209.57809999526944,
+          "total_samples": 55
+        },
+        "gesture_transport_ms": {
+          "samples": 55,
+          "p50": 160.97530000115512,
+          "p95": 175.09764000060386,
+          "p99": 179.81942999744206,
+          "max": 180.99419999634847,
+          "total_samples": 55
+        },
+        "capture_ms": {
+          "samples": 964,
+          "p50": 212.25410000261036,
+          "p95": 250.72951000256577,
+          "p99": 341.05033200146863,
+          "max": 411.99950000009267,
+          "total_samples": 964
+        },
+        "perception_ms": {
+          "samples": 964,
+          "p50": 59.510000000000005,
+          "p95": 75.80599999999993,
+          "p99": 88.31439999999999,
+          "max": 226.96,
+          "total_samples": 964
+        },
+        "observation_age_ms": {
+          "samples": 964,
+          "p50": 265.33700000072713,
+          "p95": 312.5415150021581,
+          "p99": 415.6494059976103,
+          "max": 447.7457000029972,
+          "total_samples": 964
+        },
+        "confirmation_ms": {
+          "samples": 54,
+          "p50": 2012.7312499971595,
+          "p95": 2221.4763500003755,
+          "p99": 2257.649268001842,
+          "max": 2271.442199999001,
+          "total_samples": 54
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-081815-add0a0",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 7,
+      "plays_confirmed": 7,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "battle-ram": 1,
+        "minions": 2,
+        "arrows": 1,
+        "knight": 1,
+        "skeletons": 1,
+        "cannon": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 87,
+        "Observe confirmed deployment": 15
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 109,
+          "p50": 1.946299998962786,
+          "p95": 6.170880001445766,
+          "p99": 20.17004799738061,
+          "max": 20.34750000166241,
+          "total_samples": 109
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 7,
+          "p50": 282.6461000004201,
+          "p95": 321.3261499986402,
+          "p99": 327.65338999888627,
+          "max": 329.2351999989478,
+          "total_samples": 7
+        },
+        "card_input_ms": {
+          "samples": 7,
+          "p50": 181.26489999849582,
+          "p95": 194.60832999902777,
+          "p99": 197.65750599908642,
+          "max": 198.4197999991011,
+          "total_samples": 7
+        },
+        "gesture_transport_ms": {
+          "samples": 7,
+          "p50": 150.852799997665,
+          "p95": 168.51618999862694,
+          "p99": 171.26195799864945,
+          "max": 171.94839999865508,
+          "total_samples": 7
+        },
+        "capture_ms": {
+          "samples": 177,
+          "p50": 223.68270000151824,
+          "p95": 249.80655999534065,
+          "p99": 367.07675199839287,
+          "max": 368.62850000034086,
+          "total_samples": 177
+        },
+        "perception_ms": {
+          "samples": 177,
+          "p50": 57.65,
+          "p95": 68.966,
+          "p99": 78.37200000000001,
+          "max": 79.66,
+          "total_samples": 177
+        },
+        "observation_age_ms": {
+          "samples": 177,
+          "p50": 279.98200000001816,
+          "p95": 310.70809999800986,
+          "p99": 420.0607679996756,
+          "max": 420.9723000021768,
+          "total_samples": 177
+        },
+        "confirmation_ms": {
+          "samples": 7,
+          "p50": 2120.4679000002216,
+          "p95": 2199.8898900012136,
+          "p99": 2217.900618001877,
+          "max": 2222.4033000020427,
+          "total_samples": 7
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-081027-1a8a2c",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 58,
+      "plays_confirmed": 57,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "giant": 9,
+        "musketeer": 11,
+        "skeletons": 11,
+        "cannon": 8,
+        "minions": 11,
+        "mini-pekka": 6,
+        "arrows": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Observe confirmed deployment": 96,
+        "Save elixir for a useful play": 439
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 593,
+          "p50": 2.0445000045583583,
+          "p95": 3.806179996172432,
+          "p99": 8.677036002627638,
+          "max": 23.261499998625368,
+          "total_samples": 593
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 58,
+          "p50": 273.715400002402,
+          "p95": 411.32902000426833,
+          "p99": 468.1192519990873,
+          "max": 468.6758000025293,
+          "total_samples": 58
+        },
+        "card_input_ms": {
+          "samples": 58,
+          "p50": 181.5773500020441,
+          "p95": 197.01582499983488,
+          "p99": 222.56790200182874,
+          "max": 254.92189999931725,
+          "total_samples": 58
+        },
+        "gesture_transport_ms": {
+          "samples": 58,
+          "p50": 156.19394999885117,
+          "p95": 171.14192500011995,
+          "p99": 196.5215960029309,
+          "max": 225.15109999949345,
+          "total_samples": 58
+        },
+        "capture_ms": {
+          "samples": 1753,
+          "p50": 201.25019999977667,
+          "p95": 242.31587999820474,
+          "p99": 313.439131998457,
+          "max": 378.14340000477387,
+          "total_samples": 1753
+        },
+        "perception_ms": {
+          "samples": 1753,
+          "p50": 55.25,
+          "p95": 97.40999999999998,
+          "p99": 156.9896,
+          "max": 384.64,
+          "total_samples": 1753
+        },
+        "observation_age_ms": {
+          "samples": 1753,
+          "p50": 236.6011000049184,
+          "p95": 336.89091999840446,
+          "p99": 388.9743640000234,
+          "max": 599.134199997934,
+          "total_samples": 1753
+        },
+        "confirmation_ms": {
+          "samples": 57,
+          "p50": 2044.362300002831,
+          "p95": 2336.0257999942405,
+          "p99": 2442.4076199962287,
+          "max": 2503.953299994464,
+          "total_samples": 57
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-080655-ee53cf",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 28,
+      "plays_confirmed": 27,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "musketeer": 4,
+        "giant": 3,
+        "minions": 5,
+        "mini-pekka": 4,
+        "skeletons": 4,
+        "cannon": 4,
+        "arrows": 4
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 361,
+        "Observe confirmed deployment": 59
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 448,
+          "p50": 2.020450003328733,
+          "p95": 3.850669997700603,
+          "p99": 11.451967999673716,
+          "max": 22.959800000535324,
+          "total_samples": 448
+        },
+        "capture_ms": {
+          "samples": 735,
+          "p50": 182.54569999407977,
+          "p95": 202.98907999967923,
+          "p99": 292.64762600127096,
+          "max": 328.40500000020256,
+          "total_samples": 735
+        },
+        "perception_ms": {
+          "samples": 735,
+          "p50": 57.14,
+          "p95": 77.344,
+          "p99": 96.19099999999997,
+          "max": 205.73,
+          "total_samples": 735
+        },
+        "observation_age_ms": {
+          "samples": 735,
+          "p50": 239.2970000000787,
+          "p95": 274.6313899995584,
+          "p99": 367.41792799773975,
+          "max": 409.53060000174446,
+          "total_samples": 735
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 28,
+          "p50": 246.98429999989457,
+          "p95": 270.5898999989586,
+          "p99": 283.60922600200865,
+          "max": 288.01190000376664,
+          "total_samples": 28
+        },
+        "card_input_ms": {
+          "samples": 28,
+          "p50": 182.82534999889322,
+          "p95": 202.2374900021532,
+          "p99": 262.1864170021582,
+          "max": 284.11120000237133,
+          "total_samples": 28
+        },
+        "gesture_transport_ms": {
+          "samples": 28,
+          "p50": 154.82754999902681,
+          "p95": 176.9311249961902,
+          "p99": 234.46696500359397,
+          "max": 254.86830000591,
+          "total_samples": 28
+        },
+        "confirmation_ms": {
+          "samples": 27,
+          "p50": 1945.0465999980224,
+          "p95": 2099.4762600035756,
+          "p99": 2203.6660259985365,
+          "max": 2239.0337999968324,
+          "total_samples": 27
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-075729-f7289b",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 23,
+      "plays_confirmed": 22,
+      "unconfirmed_dispatches": 1,
+      "cards_dispatched": {
+        "musketeer": 5,
+        "cannon": 5,
+        "minions": 4,
+        "giant": 2,
+        "skeletons": 4,
+        "mini-pekka": 2,
+        "arrows": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Waiting for readable board": 1,
+        "Save elixir for a useful play": 103,
+        "Observe confirmed deployment": 40
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 167,
+          "p50": 1.9702999998116866,
+          "p95": 2.981750000617467,
+          "p99": 3.7603720006882257,
+          "max": 21.72380000411067,
+          "total_samples": 167
+        },
+        "capture_ms": {
+          "samples": 849,
+          "p50": 181.3449999972363,
+          "p95": 202.4913200031733,
+          "p99": 278.42668000026595,
+          "max": 381.8914000003133,
+          "total_samples": 849
+        },
+        "perception_ms": {
+          "samples": 849,
+          "p50": 56.78,
+          "p95": 79.59599999999992,
+          "p99": 93.84199999999998,
+          "max": 202.12,
+          "total_samples": 849
+        },
+        "observation_age_ms": {
+          "samples": 849,
+          "p50": 232.3300999996718,
+          "p95": 271.5734200028237,
+          "p99": 346.7425399992498,
+          "max": 405.37930000573397,
+          "total_samples": 849
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 23,
+          "p50": 254.78149999980815,
+          "p95": 264.7012400018866,
+          "p99": 274.6870139987732,
+          "max": 277.48679999785963,
+          "total_samples": 23
+        },
+        "card_input_ms": {
+          "samples": 23,
+          "p50": 177.51249999855645,
+          "p95": 190.31044999574078,
+          "p99": 191.82274199876701,
+          "max": 192.24709999980405,
+          "total_samples": 23
+        },
+        "gesture_transport_ms": {
+          "samples": 23,
+          "p50": 154.00319999753265,
+          "p95": 164.46531000037794,
+          "p99": 167.9594819988415,
+          "max": 168.92789999837987,
+          "total_samples": 23
+        },
+        "confirmation_ms": {
+          "samples": 22,
+          "p50": 1955.634950001695,
+          "p95": 2183.0725100000564,
+          "p99": 13585.439247998207,
+          "max": 16616.409399997792,
+          "total_samples": 22
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-075544-e71c15",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 20,
+      "plays_confirmed": 20,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "musketeer": 4,
+        "cannon": 4,
+        "minions": 4,
+        "arrows": 2,
+        "skeletons": 4,
+        "mini-pekka": 2
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Waiting for readable board": 1,
+        "Save elixir for a useful play": 166,
+        "Observe confirmed deployment": 49
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 236,
+          "p50": 1.9355500007804949,
+          "p95": 3.4089250020770123,
+          "p99": 6.173584999123719,
+          "max": 12.665000002016313,
+          "total_samples": 236
+        },
+        "capture_ms": {
+          "samples": 408,
+          "p50": 182.21395000364282,
+          "p95": 201.49145499854055,
+          "p99": 295.40854499748093,
+          "max": 315.92210000235355,
+          "total_samples": 408
+        },
+        "perception_ms": {
+          "samples": 408,
+          "p50": 57.64,
+          "p95": 80.65849999999999,
+          "p99": 96.47890000000001,
+          "max": 199.07,
+          "total_samples": 408
+        },
+        "observation_age_ms": {
+          "samples": 408,
+          "p50": 240.6335500018031,
+          "p95": 280.2424499983317,
+          "p99": 359.5762099956483,
+          "max": 383.1246999980067,
+          "total_samples": 408
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 20,
+          "p50": 255.62825000088196,
+          "p95": 275.0793600040197,
+          "p99": 287.62331199934124,
+          "max": 290.7592999981716,
+          "total_samples": 20
+        },
+        "card_input_ms": {
+          "samples": 20,
+          "p50": 180.45939999865368,
+          "p95": 211.99594999998232,
+          "p99": 279.1518300019378,
+          "max": 295.94080000242684,
+          "total_samples": 20
+        },
+        "gesture_transport_ms": {
+          "samples": 20,
+          "p50": 153.1001000003016,
+          "p95": 180.81571499969874,
+          "p99": 253.86866299792007,
+          "max": 272.13189999747556,
+          "total_samples": 20
+        },
+        "confirmation_ms": {
+          "samples": 20,
+          "p50": 2009.0386000010767,
+          "p95": 2334.3422100013418,
+          "p99": 2652.761082002107,
+          "max": 2732.365800002299,
+          "total_samples": 20
+        }
+      },
+      "malformed_event_lines": 0
+    },
+    {
+      "session": "session-20261208-075433-d14f88",
+      "model": "all/all-bc-20261208-061342-5c4238/best.pt",
+      "decision_settings": null,
+      "source_files_at_start_sha256": null,
+      "observed_outcome": null,
+      "outcome_evidence_verified": false,
+      "outcome_claim": null,
+      "plays_dispatched": 11,
+      "plays_confirmed": 11,
+      "unconfirmed_dispatches": 0,
+      "cards_dispatched": {
+        "skeletons": 3,
+        "musketeer": 2,
+        "cannon": 2,
+        "minions": 2,
+        "arrows": 1,
+        "mini-pekka": 1
+      },
+      "ranged_dispatch_vetoes": 0,
+      "wait_reasons": {
+        "Save elixir for a useful play": 139,
+        "Observe confirmed deployment": 26
+      },
+      "latency": {
+        "inference_ms": {
+          "samples": 176,
+          "p50": 1.8440999992890283,
+          "p95": 3.2661749992257683,
+          "p99": 6.384799999068491,
+          "max": 8.803300006547943,
+          "total_samples": 176
+        },
+        "capture_ms": {
+          "samples": 265,
+          "p50": 180.6598999974085,
+          "p95": 205.60281999787549,
+          "p99": 219.0818879992003,
+          "max": 322.78860000224086,
+          "total_samples": 265
+        },
+        "perception_ms": {
+          "samples": 265,
+          "p50": 56.61,
+          "p95": 88.702,
+          "p99": 145.0864000000008,
+          "max": 277.08,
+          "total_samples": 265
+        },
+        "observation_age_ms": {
+          "samples": 265,
+          "p50": 237.26729999907548,
+          "p95": 284.8151800004416,
+          "p99": 380.8920640032742,
+          "max": 464.04200000688434,
+          "total_samples": 265
+        },
+        "capture_to_dispatch_ms": {
+          "samples": 11,
+          "p50": 244.6425999951316,
+          "p95": 306.4555999953882,
+          "p99": 333.45383999549085,
+          "max": 340.2033999955165,
+          "total_samples": 11
+        },
+        "card_input_ms": {
+          "samples": 11,
+          "p50": 188.10739999753423,
+          "p95": 200.77880000098958,
+          "p99": 201.00511999844457,
+          "max": 201.06169999780832,
+          "total_samples": 11
+        },
+        "gesture_transport_ms": {
+          "samples": 11,
+          "p50": 162.40129999641795,
+          "p95": 171.46815000160132,
+          "p99": 173.2033100008266,
+          "max": 173.63710000063293,
+          "total_samples": 11
+        },
+        "confirmation_ms": {
+          "samples": 11,
+          "p50": 1999.438500002725,
+          "p95": 2244.3472499981,
+          "p99": 2368.5741699991922,
+          "max": 2399.6308999994653,
+          "total_samples": 11
+        }
+      },
+      "malformed_event_lines": 0
+    }
+  ],
+  "counts": {
+    "unknown": 20
+  },
+  "recognized_matches": 0,
+  "observed_win_fraction": null,
+  "live_win_rate_verified": null,
+  "note": "Outcome images, hashes and two-frame recognition are required; unknowns stay unknown. Recognition is not human review. These sessions are not a controlled win-rate experiment."
+}
