@@ -15,7 +15,11 @@ def main(argv=None):
     target.add_argument("--serial", help="Advanced: local endpoint reported by MuMu")
     monitor.add_argument("--model", default="latest")
     monitor.add_argument("--profile")
+    monitor.add_argument("--placement-mode", choices=("baseline", "shadow", "learned", "hybrid"))
+    monitor.add_argument("--placement-checkpoint", help="Placement-only RUN/best.pt used alongside --model")
     monitor.add_argument("--preview", action="store_true")
+    monitor.add_argument("--board-preview", action="store_true",
+                         help="Show the compact inline CV board beside the log")
     monitor.add_argument("--practice", action="store_true",
                          help="Explicitly navigate to one built-in Training Camp match")
     monitor.add_argument("--preview-mode", choices=["native", "terminal"], default=None,
@@ -133,6 +137,12 @@ def main(argv=None):
             options["practice"] = True
         if getattr(args, "preview_mode", None):
             options["preview_mode"] = args.preview_mode
+        if getattr(args, "board_preview", False):
+            options["board_preview"] = True
+        if getattr(args, "placement_mode", None):
+            options["placement_mode"] = args.placement_mode
+        if getattr(args, "placement_checkpoint", None):
+            options["placement_checkpoint"] = args.placement_checkpoint
         run_terminal(serial=selector, model=getattr(args, "model", "latest"),
                      profile=getattr(args, "profile", None), preview=getattr(args, "preview", False), **options)
         return

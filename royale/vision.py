@@ -31,10 +31,16 @@ class Profile(BaseModel):
     next_card_region: tuple[int, int, int, int] | None = None
     vision_backend: Literal["template", "learned"] = "template"
     policy_strategy: Literal["replay", "board_assisted"] = "replay"
+    model_advice_weight: float = Field(default=0., ge=0, le=3, allow_inf_nan=False)
+    model_advice_min_probability: float = Field(default=.4, ge=.25, le=1, allow_inf_nan=False)
+    tower_finish_strategy: Literal["reviewed", "conservative"] = "reviewed"
     defense_strategy: Literal["capability", "allocated"] = "capability"
     tactical_strategy: Literal["basic", "matchups"] = "basic"
     tower_priority: bool = False
     positioning_strategy: Literal["legacy", "threat_aware"] = "legacy"
+    placement_mode: Literal["baseline", "shadow", "learned", "hybrid"] = "baseline"
+    placement_checkpoint: str | None = None
+    placement_max_entropy: float = Field(default=.98, ge=0, le=1, allow_inf_nan=False)
     ranged_min_clearance: float = Field(default=4.25, ge=3.5, le=8, allow_inf_nan=False)
     ranged_deploy_seconds: float = Field(default=1., ge=.75, le=3, allow_inf_nan=False)
     planning_budget_ms: int = Field(default=0, ge=0, le=100)
@@ -85,6 +91,10 @@ class Profile(BaseModel):
 
     @model_validator(mode="after")
     def geometry(self):
+        if self.placement_mode != "baseline" and (
+                self.policy_strategy != "board_assisted" or self.positioning_strategy != "threat_aware"
+                or not self.placement_checkpoint):
+            raise ValueError("Experimental placement requires board assistance, threat-aware safety and a checkpoint")
         if len(self.arena) != 4 or len(self.slots) != 4 or len(self.cards) != 4:
             raise ValueError("Select four arena corners, four slots and four visible card identities")
         if self.card_regions and len(self.card_regions) != 4:

@@ -69,6 +69,7 @@ def session_scorecard(directory):
             "unconfirmed_dispatches": len(dispatched.keys() - confirmed),
             "cards_dispatched": dict(Counter(dispatched.values())),
             "ranged_dispatch_vetoes": len(rejected), "wait_reasons": dict(waits),
+            "decision_timing": session.get("decision_timing", {}),
             "latency": session.get("latency", {}), "malformed_event_lines": damaged_lines}
 
 

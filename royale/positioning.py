@@ -1,4 +1,4 @@
-"""Conservative visible-board deployment geometry; no learned second policy or combat forecast."""
+"""Visible-board deployment constraints with optional placement-only neural ranking."""
 from __future__ import annotations
 
 import math
@@ -215,38 +215,57 @@ def projected_threat(entity, observation):
 
 
 def choose_tile(card, target, legal, observation, neural_scores, *, threat=None, intent=None, anchor=None,
-                profile=None, safety=None):
+                profile=None, safety=None, diagnostics=None, placement_scores=None, mode="baseline"):
     """Return a legal, locally useful tile or decline when geometry has no defensible option."""
+    from royale.placement_diagnostics import top_tiles
+    if mode not in ("baseline", "learned", "hybrid"):
+        raise ValueError("Unknown placement ranking mode")
+    learned = placement_scores is not None and mode != "baseline"
+    trace = diagnostics if diagnostics is not None else {}
+    trace.update(tactical_anchor=list(target), selected_tile=None, status="declined",
+                 rejection_counts={}, top_alternatives=[])
+
+    def decline(reason):
+        trace["decline_reason"] = reason
+        return None
+
     spec = CARDS[card]
     legal = np.asarray(legal, dtype=np.int64)
     if not len(legal) or spec.kind == "spell":
-        return None
+        return decline("no_legal_nonspell_tiles")
     aims = np.column_stack((legal % 18, legal // 18)).astype(float)
     preferred = np.asarray(target, dtype=float)
     if preferred.shape != (2,) or not np.isfinite(preferred).all():
-        return None
+        return decline("invalid_tactical_anchor")
     own = [(e, xy) for e in observation.get("entities", [])
            if e.get("team") == "own" and (xy := point(e)) is not None]
     buildings = [(e, xy) for e, xy in own
                  if CARDS.get(base_card(e.get("card") or e.get("unit") or ""))
                  and CARDS[base_card(e.get("card") or e.get("unit"))].kind == "building"]
     valid = np.ones(len(legal), dtype=bool)
+    rejections = {}
+
+    def constrain(condition, reason):
+        valid[:] &= condition
+        rejections[reason] = ~np.asarray(condition, dtype=bool)
+        trace["rejection_counts"][reason] = int(rejections[reason].sum())
+
     penalty = np.zeros(len(legal), dtype=float)
     reason = "local legal placement"
     ranged = base_card(card) in RANGED
     field = (safety or RangedSafety(card, observation, profile, threat)) if ranged else None
     if field is not None:
-        valid &= field.safe[legal] & (field.clearance[legal] >= field.minimum + .25)
+        constrain(field.safe[legal] & (field.clearance[legal] >= field.minimum + .25), "ranged_danger")
         penalty += field.penalty[legal]
     enemy = projected_threat(threat, observation) if threat is not None else None
     if threat is not None and enemy is None:
-        return None
+        return decline("unreadable_threat")
     if enemy is not None:
         tx, ty = enemy
         if spec.kind == "building":
             threat_info = CARDS.get(base_card(threat.get("card") or threat.get("unit") or ""))
             if threat_info is not None and threat_info.kind == "building" and ty < 18:
-                return None  # A central pull cannot divert a stationary siege building.
+                return decline("stationary_siege_cannot_be_pulled")
             # Mirror the pull tile with the threat lane. Do not duplicate a healthy
             # compatible defense already covering that lane.
             preferred = np.array([7. if tx < 8.5 else 10., 21. if ty < 24 else 23.])
@@ -257,16 +276,16 @@ def choose_tile(card, target, legal, observation, neural_scores, *, threat=None,
                 identity = base_card(threat.get("card") or threat.get("unit") or "")
                 compatible = identity not in AIR_UNITS or info.hits_air
                 if healthy and compatible and abs(xy[0] - tx) <= 5 and np.linalg.norm(xy - enemy) <= 8:
-                    return None
-            valid &= (aims[:, 0] >= 6) & (aims[:, 0] <= 11)
-            valid &= (aims[:, 1] >= 19) & (aims[:, 1] <= 24)
+                    return decline("existing_building_covers_threat")
+            constrain((aims[:, 0] >= 6) & (aims[:, 0] <= 11)
+                      & (aims[:, 1] >= 19) & (aims[:, 1] <= 24), "building_pull_region")
             reason = "threat-side central building pull"
         elif intent == "pull":
             if ty > 24:
-                return None
+                return decline("threat_too_deep_to_pull")
             preferred = np.array([8. if tx < 8.5 else 9., min(24., ty + 1)])
-            valid &= np.linalg.norm(aims - enemy, axis=1) <= 5.5
-            valid &= aims[:, 1] >= ty
+            constrain((np.linalg.norm(aims - enemy, axis=1) <= 5.5)
+                      & (aims[:, 1] >= ty), "reachable_pull_region")
             reason = "reachable central ground pull"
         elif ranged:
             hazard = field.primary(threat)
@@ -274,49 +293,69 @@ def choose_tile(card, target, legal, observation, neural_scores, *, threat=None,
             reach = RANGED_REACH.get(base_card(card), 5.5)
             preferred = np.array([estimate[0], min(30., max(18., estimate[1] + reach - .5))])
             separation = np.linalg.norm(aims - estimate, axis=1)
-            valid &= (separation <= reach + 2) & (abs(aims[:, 0] - tx) <= 6)
-            valid &= aims[:, 1] >= min(30., ty - 1)
+            constrain((separation <= reach + 2) & (abs(aims[:, 0] - tx) <= 6)
+                      & (aims[:, 1] >= min(30., ty - 1)), "ranged_engagement_region")
             penalty += .3 * abs(separation - (reach - .5))
             penalty -= field.cover(threat, legal)
             reason = "ranged backline selected against all enemy approach regions"
         else:
             preferred = np.array([tx + (1 if tx < 8.5 else -1), min(30., max(18., ty + 1))])
-            valid &= np.linalg.norm(aims - enemy, axis=1) <= 5.5
-            valid &= aims[:, 1] >= min(30., ty - 1)
+            constrain((np.linalg.norm(aims - enemy, axis=1) <= 5.5)
+                      & (aims[:, 1] >= min(30., ty - 1)), "melee_interception_region")
             reason = "same-lane melee interception"
     if anchor is not None:
         leader = point(anchor)
         if leader is None or leader[1] < 12:
-            return None
+            return decline("unreadable_or_distant_friendly_anchor")
         preferred = np.array([leader[0], min(30., max(18., leader[1] + 3))])
-        valid &= aims[:, 1] >= leader[1] + 2
+        constrain(aims[:, 1] >= leader[1] + 2, "behind_friendly_tank")
         reason = "support behind the visible friendly tank"
 
     delta = np.linalg.norm(aims - preferred, axis=1)
-    if not ranged:
-        valid &= delta <= 4
-    else:
+    if not ranged and not learned:
+        constrain(delta <= 4, "fixed_anchor_radius")
+    elif ranged:
         # Search the full useful backline, not just four tiles around an unsafe proposal.
         delta *= .4
         penalty -= np.minimum(2, np.maximum(0, field.clearance[legal] - field.minimum)) * .35
     for _, xy in buildings:
-        valid &= np.linalg.norm(aims - xy, axis=1) >= (3. if spec.kind == "building" else 2.)
+        condition = np.linalg.norm(aims - xy, axis=1) >= (3. if spec.kind == "building" else 2.)
+        previous = rejections.get("friendly_building_spacing", np.zeros(len(legal), dtype=bool))
+        constrain(condition & ~previous, "friendly_building_spacing")
     if ranged:
         for existing, xy in own:
             identity = base_card(existing.get("card") or existing.get("unit") or "")
             if identity in RANGED:
                 penalty += np.maximum(0, 2.5 - np.linalg.norm(aims - xy, axis=1)) * 2
+    source = np.asarray(placement_scores if learned else neural_scores, dtype=float)
+    if source.shape != (576,) or np.isnan(source).any() or np.isposinf(source).any():
+        return decline("invalid_placement_scores")
+    prior = source[legal]
+    constrain(np.isfinite(prior), "nonfinite_model_score")
+    trace.update(preferred_tile=preferred.tolist(), allowed_tiles=int(valid.sum()), mode=mode)
+    legal_lookup = {int(tile): i for i, tile in enumerate(legal)}
+    allowed = np.zeros(576, dtype=bool)
+    allowed[legal] = True
+    for alternative in top_tiles(source, allowed):
+        xy = alternative["tile"]
+        index = legal_lookup[xy[1] * 18 + xy[0]]
+        reasons = [name for name, rejected in rejections.items() if rejected[index]]
+        trace["top_alternatives"].append({**alternative, "rejected_by": reasons,
+                                          "eligible": bool(valid[index])})
     if not valid.any():
-        return None
-    prior = np.asarray(neural_scores, dtype=float)[legal]
-    valid &= np.isfinite(prior)
-    if not valid.any():
-        return None
-    prior = np.where(valid, np.clip(prior - prior[valid].max(), -6, 0), -6)
+        return decline("no_tile_passes_constraints")
+    if learned:
+        trace["_eligible_tiles"] = legal[valid].tolist()
+    prior = np.where(valid, np.clip(prior - prior[valid].max(), -60 if learned else -6, 0), -60)
     # Geometry dominates; the replay model only breaks close placement alternatives.
-    utility = -delta - penalty + .12 * prior
+    utility = (prior if mode == "learned" else prior - .25 * (delta + penalty)) if learned else (
+        -delta - penalty + .12 * prior)
     utility[~valid] = -np.inf
     chosen = int(np.argmax(utility))
+    trace.update(status="selected", selected_tile=[int(legal[chosen] % 18), int(legal[chosen] // 18)])
+    for alternative in trace["top_alternatives"]:
+        if alternative["eligible"] and alternative["tile"] != trace["selected_tile"]:
+            alternative["rejected_by"] = ["lower_combined_rank"]
     details = {"rule": reason, "preferred_tile": preferred.tolist(),
                "projected_threat": enemy.tolist() if enemy is not None else None}
     if field is not None:

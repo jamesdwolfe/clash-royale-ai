@@ -173,8 +173,9 @@ def learning_rate_at(config, step):
 
 class CorpusSampler:
     """Visit every training shard, giving small final shards proportionally fewer steps."""
-    def __init__(self, directory, shards, seed, block_steps=32):
+    def __init__(self, directory, shards, seed, block_steps=32, *, batch_builder=batch_arrays):
         self.directory, self.shards = directory, shards
+        self.batch_builder = batch_builder
         self.rng = np.random.default_rng(seed)
         self.block_steps = block_steps
         self.max_rows = max(s["rows"] for s in shards)
@@ -216,10 +217,10 @@ class CorpusSampler:
                                   sample(self.plays, size - size // 2)))
         else:
             ids = self.rng.integers(0, len(self.data["rows"]), size=size)
-        return batch_arrays(self.data, ids, with_next)
+        return self.batch_builder(self.data, ids, with_next)
 
 
-def evaluation_data(directory, shards, limit, seed):
+def evaluation_data(directory, shards, limit, seed, *, batch_builder=batch_arrays):
     """A fixed row-proportional sample across every shard, chosen independently of model scores."""
     total = sum(s["rows"] for s in shards)
     limit = min(limit, total)
@@ -238,7 +239,7 @@ def evaluation_data(directory, shards, limit, seed):
         ids = np.sort(rng.choice(len(data["rows"]), int(size), replace=False))
         digest.update(shard["sha256"].encode())
         digest.update(ids.astype("<i8").tobytes())
-        for key, value in batch_arrays(data, ids, with_next=False).items():
+        for key, value in batch_builder(data, ids, with_next=False).items():
             parts.setdefault(key, []).append(value)
         sources.extend(data["sources"][data["rows"][ids, 0]].tolist())
     arrays = {k: np.concatenate(v) for k, v in parts.items()}
@@ -321,7 +322,7 @@ def score(model, arrays, device, batch_size=512, winner_weight=1.5, expert_weigh
     history = arrays.get("history")
     if history is not None:
         enemy = (history[..., 0] == 0) & (history[..., 5] > 0) & (history[..., 6] > 0)
-        recent_enemy = (enemy & (history[..., 1] <= 5 / 60)).any(1)
+        recent_enemy = (enemy & (history[..., 1] <= 5 / getattr(model, "age_seconds", 60.))).any(1)
         result["by_context"] = {}
         for name, mask in (("opponent_deployed_last_5s", recent_enemy),
                            ("no_recent_opponent_deployment", ~recent_enemy)):
@@ -342,6 +343,7 @@ def score(model, arrays, device, batch_size=512, winner_weight=1.5, expert_weigh
         outcomes, tiers = arrays["perspective_outcome"], arrays["quality_tier"]
         cohorts = {"winners": outcomes == 1,
                    "ultimate_champion_winners": (outcomes == 1) & (tiers == 3),
+                   "royal_champion_winners": (outcomes == 1) & (tiers == 2),
                    "high_league_winners": (outcomes == 1) & (tiers >= 2),
                    "other_or_unknown": outcomes != 1}
         result["by_quality"] = {}
@@ -384,6 +386,9 @@ class Config:
     ema_decay: float = 0.0
     tile_smoothing: float = 0.0
     spatial_placement: bool = False
+    royal_dataset_id: str | None = None
+    royal_fraction: float = 0.0
+    validation_royal_fraction: float = 0.3
 
     def validate(self):
         if self.algorithm not in ("bc", "bc_cql") or self.device not in ("cpu", "cuda:0"):
@@ -418,6 +423,16 @@ class Config:
             raise ValueError("EMA checkpoint selection currently requires behavior cloning")
         if type(self.spatial_placement) is not bool:
             raise ValueError("Invalid spatial placement setting")
+        if (not math.isfinite(self.royal_fraction) or not 0 <= self.royal_fraction < 1
+                or not math.isfinite(self.validation_royal_fraction)
+                or not 0 < self.validation_royal_fraction < 1
+                or (self.royal_fraction and not self.royal_dataset_id)):
+            raise ValueError("Invalid league mixture settings")
+        if self.royal_dataset_id:
+            from royale.league_mixture import batch_counts
+            batch_counts(self.batch_size, self.royal_fraction)
+            if self.algorithm != "bc" or self.quality_weighting:
+                raise ValueError("League mixture requires unweighted behavior cloning")
         if self.device.startswith("cuda") and not torch.cuda.is_available():
             raise ValueError("CUDA requested but unavailable")
 
@@ -435,6 +450,9 @@ def load_checkpoint(reference, device="cpu"):
     if not integrity or store.sha256(path) != integrity["sha256"]:
         raise ValueError("All-deck checkpoint integrity failure")
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    if checkpoint.get("schema") == "all-deck-causal-transformer-v1":
+        from royale.transformer_policy import model_from_checkpoint
+        return model_from_checkpoint(checkpoint).to(device).eval(), checkpoint
     if checkpoint.get("schema") != SCHEMA or checkpoint.get("action_schema") != ACTION_SCHEMA:
         raise ValueError("Incompatible all-deck checkpoint schema")
     model = DeckPolicy(len(checkpoint["vocabulary"]), checkpoint["config"]["hidden"],
@@ -444,6 +462,8 @@ def load_checkpoint(reference, device="cpu"):
 
 
 def validate_initialization(config, manifest, parent):
+    if parent.get("schema", SCHEMA) != SCHEMA:
+        raise ValueError("Use the Transformer trainer for Transformer checkpoints")
     if parent["vocabulary"] != manifest["vocabulary"]:
         raise ValueError("Initialization vocabulary mismatch")
     if parent["config"].get("spatial_placement", False) and not config.spatial_placement:
@@ -477,6 +497,14 @@ def train(config, progress=lambda **kw: None, cancel=None, heartbeat=None):
         torch.cuda.manual_seed_all(config.seed)
     manifest = load_manifest(config.dataset_id)
     directory = dataset_dir(config.dataset_id)
+    royal_manifest = league_audit = None
+    if config.royal_dataset_id:
+        from royale.league_mixture import verify_pair
+        if heartbeat:
+            heartbeat(stage="league_audit", dataset_id=config.dataset_id,
+                      royal_dataset_id=config.royal_dataset_id)
+        royal_manifest = load_manifest(config.royal_dataset_id)
+        league_audit = verify_pair(manifest, royal_manifest)
     if config.quality_weighting and not manifest.get("demonstration_quality"):
         raise ValueError("Quality weighting requires a quality-enriched all-deck dataset")
     model = DeckPolicy(len(manifest["vocabulary"]), config.hidden, config.spatial_placement).to(config.device)
@@ -490,10 +518,21 @@ def train(config, progress=lambda **kw: None, cancel=None, heartbeat=None):
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate)
     target = copy.deepcopy(model).eval()
     ema = copy.deepcopy(model).eval().requires_grad_(False) if config.ema_decay else None
-    sampler = CorpusSampler(directory, manifest["splits"]["train"]["shards"], config.seed)
+    if royal_manifest is not None:
+        from royale.league_mixture import LeagueSampler
+        sampler = LeagueSampler(manifest, royal_manifest, config.seed, config.royal_fraction)
+    else:
+        sampler = CorpusSampler(directory, manifest["splits"]["train"]["shards"], config.seed)
     validation, validation_plan = evaluation_data(directory, manifest["splits"]["validation"]["shards"],
                                                    config.evaluation_rows, 8128)
+    royal_validation = royal_validation_plan = None
+    if royal_manifest is not None:
+        royal_validation, royal_validation_plan = evaluation_data(
+            dataset_dir(royal_manifest["id"]), royal_manifest["splits"]["validation"]["shards"],
+            config.evaluation_rows, 8128)
     selection_metric = "quality_balanced_cross_entropy" if config.quality_weighting else "balanced_cross_entropy"
+    if royal_manifest is not None:
+        selection_metric = "league_balanced_cross_entropy"
     augmentation_rng = np.random.default_rng(config.seed + 1)
     run_dir = root() / "runs" / store.identifier("all-" + config.algorithm)
     run_dir.mkdir(parents=True)
@@ -517,6 +556,24 @@ def train(config, progress=lambda **kw: None, cancel=None, heartbeat=None):
                 if config.initialize and config.hidden != parent["config"]["hidden"] else None),
             "stopped_early": False, "stop_reason": None,
             "step": 0}
+    if royal_manifest is not None:
+        from royale.league_mixture import batch_counts
+        counts = batch_counts(config.batch_size, config.royal_fraction)
+        meta["league_mixture"] = {
+            "audit": league_audit, "royal_validation_plan": royal_validation_plan,
+            "training_counts_per_batch": {"ultimate": counts[0], "royal": counts[1]},
+            "validation_weights": {"ultimate": 1 - config.validation_royal_fraction,
+                                   "royal": config.validation_royal_fraction},
+            "ultimate_validation_regression_limit": config.max_broad_regression,
+        }
+        meta["sampling"] = "Exact league counts per batch; 50% WAIT/actions within each league"
+        if config.royal_fraction:
+            meta["dataset_selection"] = {
+                "processor": "league-winner-mixture-v1", "perspective_outcome": 1,
+                "cohorts": [manifest["selection"], royal_manifest["selection"]],
+                "royal_fraction": config.royal_fraction,
+                "note": "Winning Ultimate and Royal targets; league/outcome are never policy inputs.",
+            }
     store.atomic_json(run_dir / "run.json", meta)
     start = time.monotonic()
     best = float("inf")
@@ -529,6 +586,11 @@ def train(config, progress=lambda **kw: None, cancel=None, heartbeat=None):
     def validation_score(network):
         metrics = score(network, validation, config.device, config.batch_size,
                         config.winner_weight, config.expert_weight)
+        if royal_validation is not None:
+            from royale.league_mixture import combine_validation
+            metrics = combine_validation(
+                metrics, score(network, royal_validation, config.device, config.batch_size),
+                config.validation_royal_fraction)
         if not all(math.isfinite(metrics[k]) for k in (selection_metric, "balanced_cross_entropy")):
             raise ValueError("Nonfinite validation loss")
         return metrics
@@ -550,6 +612,8 @@ def train(config, progress=lambda **kw: None, cancel=None, heartbeat=None):
                       "sampler_rng": json.dumps(sampler.rng.bit_generator.state),
                       "augmentation_rng": json.dumps(augmentation_rng.bit_generator.state),
                       "selection_metric": selection_metric,
+                      "league_mixture": meta.get("league_mixture"),
+                      "league_sampler_state": sampler.state() if royal_manifest is not None else None,
                       "weights": "raw", "optimizer_model": "raw",
                       "ema": ema.state_dict() if ema is not None else None,
                       "capacity_transfer": meta["capacity_transfer"],
@@ -682,6 +746,10 @@ def evaluate(reference, split="test", limit=50000, device="cuda:0", dataset_id=N
         raise ValueError("Invalid evaluation split or limit")
     torch.set_num_threads(4)
     model, checkpoint = load_checkpoint(reference, device)
+    if checkpoint.get("schema") == "all-deck-causal-transformer-v1":
+        from royale.transformer_training import evaluate_checkpoint
+        del model
+        return evaluate_checkpoint(reference, split, limit, device, dataset_id=dataset_id)
     manifest = load_manifest(dataset_id or checkpoint["config"]["dataset_id"])
     directory = dataset_dir(manifest["id"])
     if manifest["id"] == checkpoint["config"]["dataset_id"]:

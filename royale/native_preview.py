@@ -37,6 +37,8 @@ def _viewer(frames, stopped):
 
 
 class NativePreview:
+    viewer = staticmethod(_viewer)
+
     def __init__(self):
         self.process = self.frames = self.stopped = None
         self.last_frame = None
@@ -50,7 +52,7 @@ class NativePreview:
         context = multiprocessing.get_context("spawn")
         self.frames = context.Queue(maxsize=1)
         self.stopped = context.Event()
-        self.process = context.Process(target=_viewer, args=(self.frames, self.stopped), daemon=True)
+        self.process = context.Process(target=self.viewer, args=(self.frames, self.stopped), daemon=True)
         self.process.start()
         self.last_frame = None
 

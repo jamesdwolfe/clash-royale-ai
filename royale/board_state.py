@@ -61,7 +61,11 @@ class Tracker:
                 points = np.array([sample[1] for sample in samples])
                 slope = (times[:, None] * (points - points.mean(axis=0))).sum(axis=0) / (times @ times)
                 velocity = np.clip(slope, -10, 10).tolist()
+            old = self.tracks.get(track_id, {})
             current = {**detection, "track_id": track_id, "velocity": velocity,
+                       "health_fraction": detection.get("health_fraction"),
+                       "first_seen": old.get("first_seen", timestamp),
+                       "track_age_seconds": timestamp - old.get("first_seen", timestamp),
                        "seen": timestamp, "visible": True, "motion_samples": len(samples)}
             self.tracks[track_id] = current
             visible.append(current)

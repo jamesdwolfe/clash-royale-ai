@@ -24,6 +24,7 @@ from textual.widgets import Button, Input, Label, OptionList, RichLog, Static
 from textual.widgets.option_list import Option
 
 from royale.console_service import ConsoleService, HELP, compact_event
+from royale.board_preview import board_text, reconstruct
 from royale.board_vision import overlay
 from royale.deck_detection import DeckDetection
 from royale.native_preview import NativePreview
@@ -60,6 +61,15 @@ def latency_view(status):
         return f"{value:.0f}" if isinstance(value, (int, float)) else "?"
     return Text(f"CAP {latency('capture_ms')}ms  VISION {latency('perception_ms')}ms",
                 style=DIM, no_wrap=True, overflow="ellipsis")
+
+
+def training_progress(run):
+    config = run.get("config") or {}
+    method = config.get("algorithm") or (
+        "transformer" if run.get("schema") == "all-deck-causal-transformer-v1"
+        else config.get("architecture") or run.get("schema") or "training")
+    scope = run.get("scope")
+    return f"{scope + '/' if scope else ''}{method} step={run.get('step', 0)}"
 
 
 @lru_cache(maxsize=16384)
@@ -191,6 +201,8 @@ class OracleTerminal(App):
     #command { height: 3; border: solid #536d76; background: #121516; display: none; }
     #preview { width: 26; min-width: 0; height: 100%; border-left: solid #45616a;
                padding-left: 1; display: none; overflow: hidden; }
+    #board { width: 26; min-width: 0; height: 100%; border-left: solid #45616a;
+             padding-left: 1; display: none; overflow: hidden; }
     """
     BINDINGS = [
         Binding("escape", "stop", "STOP", priority=True),
@@ -206,28 +218,32 @@ class OracleTerminal(App):
         Binding("x", "cancel", "Cancel worker"),
         Binding("v", "preview", "Preview"),
         Binding("b", "terminal_preview", "Cell preview"),
+        Binding("g", "board_preview", "Board inspector"),
         Binding("colon", "command", "Command"),
         Binding("question_mark", "help", "Help"),
     ]
 
     def __init__(self, service=None, serial=None, model=None, profile=None, preview=False, poll=True,
                  preview_mode="terminal", auto_start=False, auto_play=False, practice=False,
-                 automatic=True):
+                 automatic=True, board_preview=False, placement_mode=None, placement_checkpoint=None):
         super().__init__()
         self.service = service or ConsoleService()
         self.boot_serial, self.boot_model, self.boot_profile = serial, model, profile
+        self.boot_placement_mode, self.boot_placement_checkpoint = placement_mode, placement_checkpoint
         self.preview_enabled, self.poll = preview, poll
         self.preview_mode, self.auto_start = preview_mode, auto_start
         self.auto_play = auto_play
         self.automatic = automatic
         self.practice = practice
         self.native_preview = NativePreview()
+        self.board_preview_enabled = board_preview
         self.snapshot = None
         self._refreshing = False
         self._seen_events = set()
         self._event_start = utc()
         self._last_preview = None
         self._last_preview_at = 0.
+        self._refresh_error = None
         self._oracle_closing = False
 
     def compose(self) -> ComposeResult:
@@ -241,6 +257,7 @@ class OracleTerminal(App):
                 yield RichLog(id="events", min_width=1, max_lines=500, wrap=True,
                               markup=False, highlight=False)
                 yield Static(id="training")
+            yield Static(id="board")
             yield Static(id="preview")
         yield Input(placeholder="command", id="command")
         yield Static(id="keys")
@@ -256,6 +273,8 @@ class OracleTerminal(App):
                 self.native_preview.start()
             else:
                 self.query_one("#preview").display = True
+        if self.board_preview_enabled:
+            self.query_one("#board").display = True
         self.fit_terminal()
         self.call_after_refresh(self.fit_terminal)
         if self.poll:
@@ -282,8 +301,9 @@ class OracleTerminal(App):
     def fit_terminal(self):
         for monitor in self.query("#monitor"):
             monitor.set_class(self.size.height < 34 or self.size.width < 90, "compact")
-        preview = self.query_one("#preview", Static)
-        if preview.display:
+        panels = [self.query_one(selector, Static) for selector in ("#board", "#preview")]
+        visible = [panel for panel in panels if panel.display]
+        if visible:
             container = self.query_one("#columns")
             # Mount/resize can precede the first container layout. Do not persist
             # a border-only preview from that transient zero-sized measurement.
@@ -292,15 +312,21 @@ class OracleTerminal(App):
                 0, self.size.height - 1 - (3 if self.query_one("#command").display else 0))
             if not width or not height:
                 return False
-            columns = max(0, width - 28 - 2)
+            log_width = max(28, round(width * .36)) if len(visible) > 1 else 28
+            columns = max(0, (width - log_width) // len(visible) - 2)
             rows = max(0, height - 1)
             with self.service.controller.lock:
                 frame = self.service.controller.frame
                 height, width = frame.image.shape[:2] if frame else (1600, 900)
-            cells, _ = preview_cells(width, height, columns, rows)
-            target = cells + 2  # Divider and left padding.
-            if preview.styles.width is None or preview.styles.width.value != target:
-                preview.styles.width = target
+            changed = False
+            for panel in visible:
+                image_width, image_height = (18, 32) if panel.id == "board" else (width, height)
+                cells, _ = preview_cells(image_width, image_height, columns, rows)
+                target = cells + 2  # Divider and left padding.
+                if panel.styles.width is None or panel.styles.width.value != target:
+                    panel.styles.width = target
+                    changed = True
+            if changed:
                 self._last_preview = None
                 self._last_preview_at = 0.
                 self.call_after_refresh(self.render_preview)
@@ -309,9 +335,15 @@ class OracleTerminal(App):
 
     async def bootstrap(self):
         epoch = self.service.control_epoch
+        placement = None
+        if self.boot_placement_mode or self.boot_placement_checkpoint:
+            placement = "positioning " + (self.boot_placement_mode or "shadow")
+            if self.boot_placement_checkpoint:
+                placement += f' "{self.boot_placement_checkpoint}"'
         for command in (f"connect {self.boot_serial}" if self.boot_serial else None,
                         f"model {self.boot_model}" if self.boot_model else None,
                         f"profile {self.boot_profile}" if self.boot_profile else None,
+                        placement,
                         "practice" if self.practice else None):
             if command:
                 if epoch != self.service.control_epoch:
@@ -340,8 +372,12 @@ class OracleTerminal(App):
         try:
             snapshot = await asyncio.to_thread(self.service.snapshot)
             self.render_snapshot(snapshot)
+            self._refresh_error = None
         except Exception as exc:
-            self.write(f"[error] {exc}")
+            message = f"[error] Refresh failed ({type(exc).__name__}): {exc}"
+            if message != self._refresh_error:
+                self.write(message)
+            self._refresh_error = message
         finally:
             self._refreshing = False
 
@@ -372,8 +408,7 @@ class OracleTerminal(App):
                 detail += f" loss={p['loss']:.3f} step={p['step']}"
         else:
             background = next((r for r in snapshot.get("runs", []) if r["status"] == "running"), None)
-            detail = (f"{background.get('scope', '')}/{background['config']['algorithm']} "
-                      f"step={background.get('step', 0)}") if background else None
+            detail = training_progress(background) if background else None
         training = self.query_one("#training", Static)
         training.display = detail is not None
         training.update(Text(f"[train] {compute} | {detail}" if detail else "",
@@ -469,9 +504,9 @@ class OracleTerminal(App):
         if self.size.width < 64:
             keys = "space start/stop m model t train esc STOP ? help"
         elif self.size.width < 110:
-            keys = "space start/stop  m model  t train  d deck  esc STOP  q quit"
+            keys = "space start/stop  m model  t train  g board  esc STOP  q quit"
         else:
-            keys = "space start/stop  m model  t train  d deck  v view  : cmd  ? help  esc STOP  q quit"
+            keys = "space start/stop  m model  t train  d deck  v view  g board  : cmd  ? help  esc STOP  q quit"
         self.query_one("#keys", Static).update(Text(keys, style=DIM))
 
     def render_preview(self):
@@ -479,7 +514,8 @@ class OracleTerminal(App):
             with self.service.controller.lock:
                 self.native_preview.publish(self.service.controller.frame)
         widget = self.query_one("#preview", Static)
-        if not widget.display:
+        board = self.query_one("#board", Static)
+        if not widget.display and not board.display:
             return
         if self.fit_terminal():
             return
@@ -490,23 +526,42 @@ class OracleTerminal(App):
             if frame is None:
                 widget.update(Text("MUMU\nNo emulator frame", style=DIM,
                                    no_wrap=True, overflow="ellipsis"))
+                board.update(Text("BOARD\nWaiting for capture", style=DIM,
+                                  no_wrap=True, overflow="ellipsis"))
                 return
             decision = self.service.controller.last_decision or {}
             profile = self.service.controller.profile
             observation = self.service.controller.observation or {}
             active = self.service.controller.running
-            key = (frame.id, widget.size.width, widget.size.height, decision.get("id"), decision.get("state"))
+            age = max(0, (time.monotonic() - frame.captured) * 1000)
+            key = (frame.id, observation.get("frame_id"), age > 500,
+                   widget.size, board.size, widget.display, board.display,
+                   decision.get("id"), decision.get("state"))
             if key == self._last_preview:
                 return
             self._last_preview = key
             self._last_preview_at = time.monotonic()
             image = frame.image.copy()
-        if profile and observation.get("frame_id") == frame.id:
+        aligned = observation.get("frame_id") == frame.id
+        if board.display:
+            board_observation = observation if aligned else {
+                "frame_id": frame.id, "captured": frame.captured, "battle": False}
+            scene = reconstruct(board_observation, profile, decision)
+            label = "LIVE" if scene["fresh"] else "STALE" if observation.get("battle") and aligned else "WAIT"
+            board.update(Group(Text(f"BOARD {label}", style=CYAN, no_wrap=True, overflow="ellipsis"),
+                               board_text(scene, board.content_size.width,
+                                          max(0, board.content_size.height - 1))))
+            coverage = scene["coverage"]
+            board.tooltip = (f"Blue: own. Red: enemy. X: proposed target. ?: unknown tower HP.\n"
+                             f"Units {coverage['visible_units']}; "
+                             f"tower HP {coverage['tower_hp_known']}/6. Motion is estimated.")
+        if not widget.display:
+            return
+        if profile and aligned:
             image = overlay(image, observation, profile)
-        if active and profile and decision.get("tile"):
+        if active and profile and aligned and age <= 500 and decision.get("frame_id") == frame.id and decision.get("tile"):
             point = profile.target(*decision["tile"])
             cv2.drawMarker(image, point, (80, 240, 240), cv2.MARKER_CROSS, 45, 3)
-        age = max(0, (time.monotonic() - frame.captured) * 1000)
         widget.update(Group(Text(f"MUMU F:{frame.id} {age:.0f}ms", style=CYAN,
                                  no_wrap=True, overflow="ellipsis"),
                             frame_text(image, widget.content_size.width,
@@ -617,6 +672,14 @@ class OracleTerminal(App):
     def action_terminal_preview(self):
         widget = self.query_one("#preview", Static)
         widget.display = not widget.display
+        self._last_preview = None
+        self._last_preview_at = 0.
+        self.fit_terminal()
+        self.render_preview()
+
+    def action_board_preview(self):
+        board = self.query_one("#board", Static)
+        board.display = not board.display
         self._last_preview = None
         self._last_preview_at = 0.
         self.fit_terminal()

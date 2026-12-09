@@ -5,6 +5,7 @@ import re
 import cv2
 import numpy as np
 
+from royale.board_tracking import attach_teams
 from royale.store import contained, read_json, sha256
 
 
@@ -66,18 +67,14 @@ class ONNXDetector:
             local = cv2.dnn.NMSBoxes([boxes[i] for i in ids], [scores[i] for i in ids], self.threshold, .45)
             kept.extend(ids[int(i)] for i in np.asarray(local).reshape(-1))
         result = []
-        for i in sorted(kept, key=lambda i: -scores[i])[:32]:
+        for i in sorted(kept, key=lambda i: -scores[i]):
             x, y, w, h = boxes[i]
             tile = profile.screen_to_tile(x + w / 2, y + h)
             if not 0 <= tile[0] <= 17 or not 0 <= tile[1] <= 31:
                 continue
-            nearby = [b for b in bars if abs(b["bbox"][0] + b["bbox"][2] / 2 - x - w / 2) < w
-                      and y - 60 * profile.width / 900 <= b["bbox"][1] <= y + h / 2]
-            nearby.sort(key=lambda b: abs(b["bbox"][0] + b["bbox"][2] / 2 - x - w / 2))
-            bar = nearby[0] if nearby else {}
-            result.append({"card": self.labels[classes[i]], "team": bar.get("team", "unknown"),
+            result.append({"card": self.labels[classes[i]], "team": "unknown",
                            "tile": list(tile), "bbox": boxes[i], "confidence": scores[i],
-                           "health_fraction": bar.get("health_fraction"),
+                           "health_fraction": None,
                            "position_reference": "detector_bottom_center",
                            "position_uncertainty_tiles": 1., "source": "onnx_detector"})
-        return result
+        return attach_teams(result, bars, profile)

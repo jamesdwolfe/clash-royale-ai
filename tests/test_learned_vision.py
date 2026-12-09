@@ -221,6 +221,36 @@ def test_learned_board_requires_stable_hand_and_temporal_elixir(tmp_path, monkey
     assert not visible_mask(menu, p)[1:].any()
 
 
+def test_live_perception_skips_unit_health_but_keeps_tower_ocr(tmp_path, monkeypatch):
+    p = profile()
+    p.tower_regions = {"own_left": (20, 100, 40, 30)}
+    image = np.random.default_rng(19).integers(0, 255, (600, 300, 3), dtype=np.uint8)
+    save_templates(image, p, tmp_path)
+    vision = FakeVision(p.cards)
+    def units(frame, calibration, bars):
+        assert bars == []
+        return [{"card": "knight", "team": "own", "tile": [8., 20.],
+                 "confidence": .9, "health_fraction": .7}]
+    vision.units = units
+    monkeypatch.setattr("royale.learned_vision.LearnedVision", lambda: vision)
+    monkeypatch.setattr("royale.board_vision.unit_markers",
+                        lambda *_: pytest.fail("Learned detection must not scan unit bars"))
+    reader = BoardPerception(p, tmp_path)
+    first = reader.process(image, 1, 1.)
+    observed = reader.process(image, 2, 1.5)
+    assert observed["board_ready"]
+    assert observed["towers"]["own_left"]["hp"] == 8
+    assert observed["towers"]["own_left"]["valid"]
+    tracked = observed["entities"][0]
+    assert tracked["track_id"] == first["entities"][0]["track_id"]
+    assert tracked["tile"] == [8., 20.] and tracked["motion_samples"] == 2
+    assert tracked["health_fraction"] is None
+    assert "health_observed_at" not in tracked
+    assert observed["board_coverage"]["unit_health_tracking"] == "disabled"
+    assert observed["board_coverage"]["tower_hp_known"] == 1
+    assert "unmatched_healthbars" not in observed
+
+
 def test_elixir_gap_never_reuses_value_but_preserves_recent_comparison(tmp_path, monkeypatch):
     vision = FakeVision(profile().cards)
     monkeypatch.setattr("royale.learned_vision.LearnedVision", lambda: vision)

@@ -35,6 +35,7 @@ phone.
 - [Research Workspace](#research-workspace)
 - [Live Autoplay](#live-autoplay)
 - [Cards And Decks](#cards-and-decks)
+- [Board Inspector](#board-inspector)
 - [Keys](#keys) and [Commands](#commands)
 - [Environment](#environment) and [Calibration](#calibration)
 - [Training Workflows](#training-workflows)
@@ -189,9 +190,11 @@ or bypass input checks.
 
 ## Current Policy
 
-The original local live setup has been rolled back to the single Ultimate Champion replay
-checkpoint `all-bc-20261208-081758-800c88/best.pt`. Combined and board policies are
-disabled for live selection. `.\start-champion.ps1` starts continuous autoplay
+The local setup selects the validation-best Ultimate/Royal Champion Transformer
+checkpoint `all-transformer-20261209-000940-7eac4a/best.pt` (step 485,000).
+An optional placement-only specialist now runs alongside it; the saved profile defaults
+to shadow mode, which records proposals without changing actions. Combined and separate
+board policies remain disabled for live selection. `.\start-champion.ps1` starts continuous autoplay
 using the saved permission for MuMu instance 0. `Space` starts/stops it and `Esc`
 stops it immediately. The separate A control and permission popup are removed.
 Use `.\start-champion.ps1 -DryRun` for input-off diagnostics.
@@ -203,10 +206,13 @@ do not download absent weights or create missing calibration/permission files.
 The name "Ultimate Champion" describes the training-data selection, not an
 achieved competitive rank for this controller.
 
-The profile uses hand-written threat-aware positioning, not a second neural
-policy. [Champion Rollback](CHAMPION_ROLLBACK.md) records the placement changes
-and verification. The old `start-combined.ps1` shortcut now redirects to the
-single-model launcher. Experimental files remain preserved as research history.
+The profile retains hand-written threat-aware safety constraints. The new
+placement specialist learns from real Ultimate Champion deployment tiles using the
+frozen Transformer's event context; it is not a learned full-board policy.
+Use `.\start-champion.ps1 -Positioning hybrid` to explicitly test guarded placement
+changes, or `-Positioning baseline` to disable the specialist for the session.
+[Tandem Positioning](POSITIONING_TANDEM.md) records downloads, results, limitations,
+and rollback commands. The old `start-combined.ps1` shortcut redirects to this launcher.
 The current [ranged deployment guard](RANGED_POSITIONING_FIX.md) checks every
 observed enemy through deployment time and rejects unsafe drops again immediately
 before input, including Musketeer placements.
@@ -255,7 +261,10 @@ recognized valid battle. An unreadable result or unknown transition screen does
 not cancel autoplay; result OCR is not required for the next game.
 Temporary hand, elixir, frame-read gaps, or detected deck mismatches also wait
 without cancelling autoplay and resume automatically on a fresh valid hand.
-No gameplay taps are sent while waiting. It does not open the next match for you.
+When an English **Play Again** button and an end-of-match label are recognized on
+two fresh frames, autoplay taps that button once to queue the next game.
+It never substitutes an OK, lobby Battle, purchase, or reward button. Unrecognized
+screens keep waiting without input; Stop/Esc and dry-run disable automatic requeue.
 Close an existing monitor before opening another one. Use `--dry-run` on a direct
 monitor command for observation-only decisions.
 Windows viewport-aware sizing and the compact layout prevent preview wrapping.
@@ -311,9 +320,9 @@ ground truth.
 .\start-live.ps1
 ```
 
-Both launchers now select the extended Ultimate Champion winner-only checkpoint
-(`all-bc-20261208-081758-800c88/best.pt`) with the current saved deck profile.
-See [Champion Rollback](CHAMPION_ROLLBACK.md) for the restored setup and placement checks;
+Both launchers select the configured Transformer
+(`all-transformer-20261209-000940-7eac4a/best.pt`) with the current saved deck profile.
+See [Tandem Positioning](POSITIONING_TANDEM.md) for the optional placement specialist;
 these results do not establish live playing strength. The live launcher connects
 MuMu instance 0 and shows the preview **inside PowerShell**. It explicitly requests one
 built-in Training Camp match and research autoplay in the permitted environment you
@@ -325,8 +334,15 @@ matches the selected MuMu instance, unless explicit dry-run mode was requested.
 continuous automatic play: the capture worker starts a session and arms only when
 the battle, hand, elixir, calibration, and frame-freshness checks pass. Menus and
 result screens receive no gameplay gestures. Each later recognized battle starts
-a new session, without another button press. Automatic play does not open matches
-or select trophy matchmaking.
+a new session, without another button press. While autoplay is active, a visible
+Play Again button on a corroborated result screen is tapped once. The tap uses its
+detected position, requires two distinct fresh frames, and cannot overlap another
+gesture. Stop during recognition cancels it; failed taps pause without retry.
+Initial OCR may be slow; subsequent frames must visually match both the button
+and result-label patches before the normal 500 ms input deadline permits a tap.
+The one-tap guard resets only after a fresh valid battle, not a loading screen or
+Stop/Start. This repeats the mode offered by Play Again; it does not navigate the
+lobby or select a different matchmaking mode.
 Automatic session start preserves the fresh frame's existing perception state.
 This retains overtime continuity through card-dealing animations; an incomplete
 hand still blocks input. Actual nonbattle transitions and explicit new dry runs
@@ -343,13 +359,25 @@ readings remain `?`, never assumed zero.
 input and pauses automatic play; recognition alone cannot override it. Recovered
 capture transport failures resume automatic play only if it was active before
 the failure and no Stop, Pause, or configuration change intervened. Fresh-frame
-and battle checks still apply. Continuous play keeps retrying capture with a
-capped two-second backoff. A delayed action confirmation enters `AUTO WAIT`,
+and battle checks still apply. Continuous play stays activated through capture
+timeouts and retries with a capped two-second backoff; it does not switch to
+`PAUSED`. A frame that expires during automatic re-arming waits for the next
+fresh capture instead of terminating the worker. A delayed confirmation enters `AUTO WAIT`,
 retaining the pending action and start intent instead of requiring another Start.
 Late visual evidence resumes play automatically. If three fresh post-timeout
 frames spanning at least half a second show the original hand unchanged, with
 no observed spending and no gesture still running, the unused play is recorded
-as `not_applied` and the policy replans. Unresolved actions are never blindly replayed.
+as `not_applied` and the policy replans.
+
+An unresolved confirmation cannot indefinitely hold a readable battle: after
+eight seconds from dispatch, three fresh, aligned readings of the same complete
+hand and verified elixir value, spanning at least half a second with no gaps over
+one second, allow replanning. The gesture must have finished and the normal
+runtime checks must pass. The old action remains `unconfirmed`, gains a
+`fresh_current_state` recovery record, and is not entered into confirmed action
+history or replayed. The next action is newly inferred and checked against the
+current board. Invalid readings reset this recovery streak.
+
 Unknown screens retain pending evidence; a recognized menu ends that match and
 automatic play waits for the next recognized battle. Detected deck mismatches
 also retain continuous-play intent and pending action evidence: unknown cards
@@ -448,6 +476,103 @@ one and its deployment rules; Spirit Empress uses its resource-dependent cost.
 General board assistance is engineered research logic, not verified mastery of
 every card mechanic.
 
+## Board Inspector
+
+Press **`g`** to toggle the compact read-only board column between the log and
+MuMu preview. No extra window opens. Start all three columns with inputs off:
+
+```powershell
+python -B -m royale monitor --instance 0 --profile mumu-starter-900x1600 --preview --board-preview --dry-run
+```
+
+Use your own calibrated profile ID if different. A compatible installed model is
+still required for decision proposals. The inspector itself never starts gameplay,
+changes a model/profile, or sends gestures.
+
+The arena uses blue for own units and red for enemies, with short unit labels
+and tower HP (`?` when unreadable). Unit health is not tracked or displayed. Dotted trails show a
+one-second motion estimate. A yellow `X` marks the proposed placement, with a
+blast outline for Arrows/Fireball. A number replaces units sharing the same display
+cell. Hover over the board for the brief legend and tower-HP coverage count.
+
+The `LIVE`, `WAIT`, or `STALE` heading shows whether the board is current.
+Stale frames (over 500 ms), unrecognized battles, and decisions from another frame
+hide action markers. The layout resizes with the terminal; `g` hides the board and
+`v` hides the MuMu preview independently. Neither toggle changes input permissions.
+`Esc` still stops/disarms gameplay. Full evidence remains in recorded observations,
+without an extra on-screen report.
+
+![Log, compact inline board, and MuMu preview in one terminal window](docs/images/board-inspector.png)
+
+### What Reaches Decisions
+
+- Unit detectors no longer truncate observations to 32 detections. The tracker,
+  inspector, and engineered tactics retain all accepted detections.
+- Live unit-health estimation is disabled. The learned detector skips unit-bar
+  scanning; fallback detectors use colored markers only for team/position evidence.
+  Tower-health OCR remains enabled.
+- With `policy_strategy: board_assisted`, observed units, tower HP, positions and motion
+  feed tactical selection and positioning alongside the replay model's prior.
+- Replay neural checkpoints consume deck/history/time, not unit tensors. Existing
+  board neural checkpoints retain their compatible 32-entity input shape. Their
+  live unit-HP channel is explicitly unknown, not full health. Simulator HP remains
+  available for offline training. Coverage reports show any omitted entity count.
+- Observations include `board_coverage`; replay decisions include `board_input`
+  and supported spell decisions include `spell_forecast`. Existing session
+  recording preserves these fields for inspection and reviewed-data collection.
+
+#### Tower Finishing And Model Advice
+
+The MuMu profile enables `tower_finish_strategy: conservative` and
+`model_advice_weight: 2.0` (range 0 to 3). Other profiles retain reviewed-only
+damage and a zero advice bonus unless configured.
+
+- Tower finishing takes priority over ordinary plays. Valid, positive enemy tower
+  HP and a legal, affordable tower-center cast are required. Prefer the cheapest
+  single-spell finish; prioritize a king-tower finish over a princess tower.
+- `spell_tower_damage` remains the authoritative reviewed damage override. When
+  empty, conservative mode estimates Fireball/Arrows damage from the configured
+  level, using level-11 references of 159/75, 10% level scaling, a 5% margin and
+  rounding down. Unknown/out-of-range levels use the card's minimum level, not
+  tournament level. These are labeled estimates, not measured in-game damage.
+  With the current unknown Fireball level, its conservative threshold is **70 HP**;
+  Arrows at level 1 uses **27 HP**. Set reviewed damage for less conservative finishes.
+- An affordable Fireball/Arrows combo requires both cards in hand, enough visible
+  elixir for the whole plan, sufficient clock time, known spell timing and no
+  urgent defensive threat. Only one cast is dispatched; its impact and updated
+  tower HP are awaited before deciding again. Tower-finishing aims are not moved
+  by the placement specialist. Reviewed values for other spells still work,
+  but absent timing estimates cannot certify their arrival before time expires.
+- Advice uses probability summed across each card's legal tiles, not its best
+  tile alone. A bounded bonus gives preferred cards more influence. A recommendation
+  with at least `model_advice_min_probability: 0.4` conditional card probability
+  and 50% play-gate probability can add a new safe troop/building proposal.
+  Confident Fireball advice can also target a single valuable, impact-validated
+  support troop. Empty-ground spells and unverified tower chip are still excluded.
+- Urgent defense, legal hand/elixir checks, recent-action waits and ranged safety
+  remain active. Confident model WAIT recommendations are honored on quiet boards
+  below nine elixir. An unusable recommendation does not suppress all fallback plays.
+
+Decisions record `model_advice` and `tower_finish`, including damage assumptions
+and combo costs. Session metadata records the settings for reproducibility.
+Restart the monitor after source/profile edits; an already running process does
+not hot-reload Python code. Existing placement mode/checkpoint choices are preserved.
+
+Damage reference snapshots: [June 2026 spell changes](https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026/)
+and [September 2026 Fireball change](https://supercell.com/en/games/clashroyale/blog/release-notes/september-balance-changes-2026/).
+Patch-specific, reviewed in-game damage should take precedence over these estimates.
+
+This is a **visible-state reconstruction and motion forecast**, not a full-fidelity
+combat simulator or a measured improvement in win rate. The pinned detector has
+110 classes, not guaranteed coverage of every current card/form or occluded unit.
+Only tower health is read from live frames. In-flight projectiles are not
+detected; forecast positions do not model collision, retargeting, damage, deaths or
+special mechanics. The existing isolated sandbox remains a separate approximate
+combat simulator. Missing king-tower calibration, unread tower HP and encoder overflow
+are reported instead of declaring the board complete. Broader learned board
+reasoning still needs reviewed live-board/action labels, training and held-out
+evaluation; no checkpoint is silently retrained or promoted by this feature.
+
 ## Keys
 
 | Key | Action |
@@ -463,6 +588,7 @@ every card mechanic.
 | `x` | Cancel the active worker |
 | `v` | Toggle preview inside PowerShell |
 | `b` | Toggle terminal-cell preview |
+| `g` | Toggle the inline CV board between the log and MuMu preview |
 | `:` | Enter a command |
 | `?` | Commands |
 | `q` / `Ctrl+C` | Disarm and exit |
@@ -614,8 +740,9 @@ resource reading can confirm the play without asserting an observed elixir drop.
 Ability taps still require observed spending (unless free) and a visible active
 unit entering cooldown.
 The normal confirmation deadline is five seconds. Continuous play then suspends
-input while continuing to collect fresh evidence and automatically recover as
-described above; one-shot arming still faults without retry. Uncertain state,
+input while continuing to collect fresh evidence. After eight seconds it can
+retire an unresolved confirmation using the stable-current-state checks above;
+this does not certify the original action. One-shot arming still faults without retry. Uncertain state,
 menus and stale frames block inputs. A fresh, recognized battle can tolerate up to one second of learned
 hand/resource animation by waiting without input; prolonged uncertainty disarms.
 Short capture jitter also pauses all input, for at most five seconds since the last
@@ -825,7 +952,7 @@ Back them up separately; a Git clone does not restore ignored files.
 | Multiple running MuMu instances | Select `--instance INDEX`; the tool does not guess between guests. |
 | CUDA unavailable | Run `diagnose`; verify the driver and PyTorch wheel, or select `--device cpu` for supported commands. |
 | Start needs saved permission | Use a truthful `start PERMISSION` declaration for the connected instance, only where automation is permitted. Do not copy private permission files. |
-| `AUTO WAIT` | Autoplay intent is active, but battle/hand/elixir/freshness/confirmation checks are not ready. It does not automatically queue another match. |
+| `AUTO WAIT` | Autoplay is active and waiting for valid battle input. On a recognized result screen it taps Play Again once; absent or unreadable buttons require manual navigation. |
 | `PAUSED` | Recognition cannot resume input. Review the state before explicitly pressing Space or Start. |
 | Deck mismatch or uncertain reading | Confirm all eight configured cards with `d`; use `deck sync` only after all eight identities are observed. |
 | Old sandbox checkpoint rejected | Check simulator/rules version. Use its original runtime or retrain; do not bypass compatibility checks. |

@@ -13,7 +13,8 @@ from royale.calibration import profile_from_points
 from royale.console_service import ConsoleService, compact_event, parse_command
 from royale.contracts import DECK
 from royale.emulator import Controller
-from royale.terminal import Form, OracleTerminal, Picker, elixir_line, frame_text, latency_view, preview_cells
+from royale.terminal import (Form, OracleTerminal, Picker, elixir_line, frame_text, latency_view,
+                             preview_cells, training_progress)
 
 
 def test_terminal_is_default_cli(monkeypatch):
@@ -118,6 +119,56 @@ def test_training_status_only_uses_space_when_work_is_active():
             app.render_snapshot(snapshot)
             assert app.query_one("#training").display
             assert "all/bc step=12" in app.query_one("#training", Static).content.plain
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("metadata,label", [
+    ({"config": {"algorithm": "bc"}}, "bc"),
+    ({"schema": "all-deck-causal-transformer-v1", "config": {"layers": 4}}, "transformer"),
+    ({"config": {"architecture": "board-gru"}}, "board-gru"),
+    ({"schema": "future-policy", "config": {}}, "future-policy"),
+    ({"config": None}, "training"),
+    ({}, "training"),
+])
+def test_training_labels_support_different_run_schemas(metadata, label):
+    assert training_progress({"scope": "all", "step": 90000, **metadata}) == f"all/{label} step=90000"
+
+
+def test_transformer_training_refresh_keeps_events_and_previews_working():
+    async def scenario():
+        app = OracleTerminal(poll=False, board_preview=True, preview=True)
+        async with app.run_test(size=(120, 40)):
+            snapshot = {"controller": app.service.controller.status(), "jobs": [],
+                        "runs": [{"scope": "all", "status": "running", "step": 90000,
+                                  "schema": "all-deck-causal-transformer-v1",
+                                  "config": {"hidden": 256, "layers": 4}}],
+                        "events": [{"time": app._event_start, "kind": "state", "message": "Still updating"}]}
+            app.service.snapshot = Mock(return_value=snapshot)
+            app.write = Mock()
+            for _ in range(3):
+                await app.refresh_state()
+            assert "all/transformer step=90000" in app.query_one("#training", Static).content.plain
+            app.write.assert_called_once()
+            assert "Still updating" in app.write.call_args.args[0]
+            assert app.query_one("#board").display and app.query_one("#preview").display
+    asyncio.run(scenario())
+
+
+def test_refresh_errors_are_reported_once_until_recovery():
+    async def scenario():
+        app = OracleTerminal(poll=False)
+        async with app.run_test(size=(88, 25)):
+            app.write = Mock()
+            app.service.snapshot = Mock(side_effect=ValueError("test refresh failure"))
+            await app.refresh_state()
+            await app.refresh_state()
+            app.write.assert_called_once_with("[error] Refresh failed (ValueError): test refresh failure")
+            app.service.snapshot = Mock(return_value={"controller": app.service.controller.status()})
+            await app.refresh_state()
+            assert app._refresh_error is None
+            app.service.snapshot = Mock(side_effect=ValueError("test refresh failure"))
+            await app.refresh_state()
+            assert app.write.call_count == 2
     asyncio.run(scenario())
 
 

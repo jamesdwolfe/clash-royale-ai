@@ -29,6 +29,9 @@ def main(argv=None):
     train.add_argument("--initialize", help="Compatible all-deck checkpoint for fine-tuning")
     train.add_argument("--allow-parent-initialize", action="store_true")
     train.add_argument("--quality-weighting", action="store_true")
+    train.add_argument("--royal-dataset", help="Audited Royal-winner sibling corpus for league comparison")
+    train.add_argument("--royal-fraction", type=float, default=0.0)
+    train.add_argument("--validation-royal-fraction", type=float, default=0.3)
     train.add_argument("--winner-weight", type=float, default=1.5)
     train.add_argument("--expert-weight", type=float, default=3.0)
     train.add_argument("--mirror-probability", type=float, default=0.0)
@@ -78,6 +81,8 @@ def main(argv=None):
                        seed=args.seed, device=args.device, initialize=args.initialize,
                        allow_parent_initialize=args.allow_parent_initialize,
                        quality_weighting=args.quality_weighting, winner_weight=args.winner_weight,
+                       royal_dataset_id=args.royal_dataset, royal_fraction=args.royal_fraction,
+                       validation_royal_fraction=args.validation_royal_fraction,
                        expert_weight=args.expert_weight, mirror_probability=args.mirror_probability,
                        lr_schedule=args.lr_schedule, learning_rate=args.learning_rate,
                        warmup_steps=args.warmup_steps, card_loss_weight=args.card_loss_weight,

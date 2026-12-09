@@ -18,12 +18,14 @@ from royale.sources import catalog
 HELP = [
     "space start/stop autoplay   . inspect step   esc STOP   q quit",
     "c connect   m model   d deck   t train   k calibrate   v preview",
+    "g toggle inline board between logs and MuMu preview",
     ": command   ? help",
     "",
     "instances | connect [INDEX] | disconnect",
     "models | model INDEX|RUN/best.pt",
     "combination (show replay, board, baseline and combined proposals)",
     "profiles | profile INDEX|ID | calibrate CARD1,CARD2,CARD3,CARD4",
+    "positioning baseline|shadow|learned|hybrid [PLACEMENT_RUN/best.pt] (disarms inputs)",
     "cards [SEARCH] | deck [CARD1,...,CARD8] | deck replace OLD NEW | deck sync",
     "download [cochon] | prepare | data | sources",
     "train [bc|bc_cql] [steps] [seed] [cuda:0|cpu]",
@@ -256,6 +258,12 @@ class ConsoleService:
                 value = profiles[int(value) - 1]["id"]
             c.load_profile(value)
             return [f"[profile] {value} / disarmed"]
+        if operation == "positioning":
+            if not 1 <= len(args) <= 2 or args[0] not in ("baseline", "shadow", "learned", "hybrid"):
+                raise ValueError("Use positioning baseline|shadow|learned|hybrid [RUN/best.pt]")
+            profile = c.configure_placement(args[0], args[1] if len(args) == 2 else None)
+            return [f"[positioning] {profile.placement_mode} / {profile.placement_checkpoint or 'no second model'}",
+                    "[inputs] disarmed; configuration applies to this session only"]
         if operation == "cards":
             from royale.cards import CARDS, CATALOG_VERSION
             query = " ".join(args).lower()

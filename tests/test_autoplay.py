@@ -484,10 +484,11 @@ def test_capture_recovery_resumes_previously_enabled_automatic_play(monkeypatch,
     def wait(timeout):
         if c.adapter.capture.call_count <= failure_count:
             assert not c.armed
+            assert c.status()["autoplay_active"] and c.autoplay_pause_reason is None
             if playing:
                 assert not c.autoplay_paused and c.running and c.pending
             else:
-                assert c.autoplay_paused and not c.running and c.pending is None
+                assert not c.autoplay_paused and not c.running and c.pending is None
             assert len(c.adapter.commands) == int(playing)
             return False
         c.shutdown.set()
@@ -1363,3 +1364,66 @@ def test_terminal_shows_auto_wait_and_escape_still_stops(problem):
             assert not c.status()["autoplay_active"] and not c.armed
             assert "Autoplay will resume" not in app.query_one("#decision").content.plain
     asyncio.run(scenario())
+
+
+def test_capture_worker_survives_frame_expiring_during_session_start(monkeypatch):
+    now = [1000.]
+    monkeypatch.setattr("royale.emulator.time.monotonic", lambda: now[0])
+    c = ready()
+    c.stop()
+    c.enable_autoplay(PERMISSION)
+    original_start = c.start
+    def slow_start(**kwargs):
+        result = original_start(**kwargs)
+        now[0] += .75
+        return result
+    monkeypatch.setattr(c, "start", slow_start)
+    c.adapter.capture = Mock(side_effect=lambda: c.frame.image.copy())
+    c.perception = SimpleNamespace(
+        process=lambda image, frame_id, captured: {**c.observation, "frame_id": frame_id})
+    def wait(delay):
+        if c.adapter.capture.call_count == 1:
+            assert c.status()["autoplay_active"] and not c.armed
+            assert c.last_error is None and not c.adapter.commands
+            return False
+        c.shutdown.set()
+        return True
+    monkeypatch.setattr(c.shutdown, "wait", wait)
+    c.capture_loop()
+    assert c.adapter.capture.call_count == 2
+    assert c.armed and c.status()["autoplay_active"] and c.last_error is None
+    assert len(c.adapter.commands) == 1
+
+
+@pytest.mark.parametrize("continuous", [False, True])
+def test_frame_aging_between_readiness_and_arm_is_retried_on_a_fresh_frame(monkeypatch, continuous):
+    now = [1000.]
+    monkeypatch.setattr("royale.emulator.time.monotonic", lambda: now[0])
+    c = ready()
+    if continuous:
+        c.enable_autoplay(PERMISSION)
+        arm_when_ready = c._autoplay_when_ready
+    else:
+        c.request_autoplay(PERMISSION)
+        arm_when_ready = c._arm_when_ready
+    original_arm = c.arm
+    def slow_arm(*args, **kwargs):
+        now[0] += .75
+        return original_arm(*args, **kwargs)
+    monkeypatch.setattr(c, "arm", slow_arm)
+    arm_when_ready()
+    assert not c.armed and not c.adapter.commands and c.last_error is None
+    assert c.status()["autoplay_active"] if continuous else c.arm_request is not None
+    monkeypatch.setattr(c, "arm", original_arm)
+    next_frame(c, 2)
+    arm_when_ready()
+    assert c.armed
+
+
+def test_automatic_arm_does_not_hide_configuration_errors(monkeypatch):
+    c = ready()
+    c.enable_autoplay(PERMISSION)
+    monkeypatch.setattr(c, "arm", Mock(side_effect=ValueError("Checkpoint deck does not match calibration")))
+    with pytest.raises(ValueError, match="Checkpoint deck"):
+        c._autoplay_when_ready()
+    assert not c.armed and not c.adapter.commands

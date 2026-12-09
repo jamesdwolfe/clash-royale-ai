@@ -18,6 +18,7 @@ import torch
 
 from royale.adb_stream import capture_screenshot, UnsupportedExec
 from royale import action_confirmation
+from royale.decision_timing import DecisionTiming
 from royale.board_vision import BoardPerception
 from royale.cards import base_card, play_details
 from royale.contracts import COSTS, DECK, History, action_label, decode_action, legal_mask
@@ -30,6 +31,7 @@ from royale.vision import Profile, battle_ready, critical_ready, perceive, save_
 
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 CONFIRMATION_TIMEOUT = 5.0
+CONFIRMATION_RESYNC_AFTER = 8.0
 FRESH_FRAME_GRACE = 5.0
 BOARD_FAMILIES = ("all", "competitive", "combined")
 
@@ -174,6 +176,7 @@ class Controller:
         self.gesture_process = None
         self.gesture_thread = None
         self.latency = Latency()
+        self.decision_timing = DecisionTiming()
         self.last_dispatch_frame = None
         self.last_trusted_capture = None
         self.thread = None
@@ -185,6 +188,7 @@ class Controller:
         self.last_error = None
         self.captures = 0
         self.confirmed = 0
+        self.hand_ready_watch = None
         self.rejected = 0
         self.record_frames = False
         self.match_result = None
@@ -200,6 +204,11 @@ class Controller:
         self.autoplay_paused = True
         self.autoplay_pause_reason = None
         self.autoplay_available = lambda: True
+        self.play_again_reader = None
+        self.play_again_error = None
+        self.play_again_candidate = None
+        self.play_again_clicked = False
+        self.last_play_again_check = -float("inf")
 
     def log(self, kind, message, **data):
         record = event(kind, message, session_id=self.session_id, **data)
@@ -210,7 +219,7 @@ class Controller:
                 f.write(json.dumps(record) + "\n")
 
     def record_observation(self, frame, observation, phase, decision=None):
-        if (not self.record_frames and phase != "result") or not self.session_id:
+        if (not self.record_frames and phase not in ("result", "result_candidate", "result_unverified")) or not self.session_id:
             return
         directory = WORKSPACE / "sessions" / self.session_id / "observations"
         directory.mkdir(parents=True, exist_ok=True)
@@ -260,6 +269,8 @@ class Controller:
         with self.lock:
             if session_id != self.session_id or generation != self.generation:
                 return
+            if reading:
+                self.record_observation(frame, observation, "result_candidate")
             previous = self.result_candidate
             self.result_candidate = {"reading": reading, "frame": frame.id, "captured": frame.captured}
             if (not reading or not previous or not previous["reading"]
@@ -288,7 +299,7 @@ class Controller:
             self.match_result.update(input_mode=session.get("input_mode", "off"),
                                      first_arm_elapsed=session.get("first_arm_elapsed"))
             session.update(outcome=reading["outcome"], result=self.match_result, completed_at=utc(),
-                           latency=self.latency.report())
+                           latency=self.latency.report(), decision_timing=self.decision_timing.summary())
             atomic_json(session_path, session)
             atomic_json(WORKSPACE / "exports" / "latest-live-result.json",
                         {"session_id": self.session_id, "model": self.checkpoint,
@@ -299,6 +310,7 @@ class Controller:
     def stop(self, reason="Stopped by operator", *, pause_autoplay=True):
         with self.lock:
             self.generation += 1
+            self.play_again_candidate = None
             if pause_autoplay:
                 self.autoplay_paused = True
                 self.autoplay_pause_reason = "operator"
@@ -308,12 +320,14 @@ class Controller:
             self.running = False
             self.state = "ready" if self.adapter.serial else "disconnected"
             self.pending = None
+            self.hand_ready_watch = None
             if self.model_family in ("competitive", "combined") and self.model:
                 self.model.reset()
             if self.session_id:
                 path = WORKSPACE / "sessions" / self.session_id / "session.json"
                 session = read_json(path, {})
                 session["latency"] = self.latency.report()
+                session["decision_timing"] = self.decision_timing.summary()
                 atomic_json(path, session)
             self.log("control", reason)
         return self.status()
@@ -378,7 +392,7 @@ class Controller:
 
     def _recoverable_observation_problem(self, problem):
         if problem in ("Frame is stale", "Hand recognition is uncertain", "Elixir is unknown",
-                       "Perception is uncertain"):
+                       "Perception is uncertain", "Frame and perception are not aligned"):
             return True
         obs = self.observation or {}
         if obs.get("deck_mismatch") and problem == (obs.get("reason") or "Deck recognition is uncertain"):
@@ -435,7 +449,6 @@ class Controller:
     def capture_loop(self):
         capture_failures = 0
         capture_error = None
-        resume_autoplay_generation = None
         while not self.shutdown.is_set():
             start = time.monotonic()
             try:
@@ -445,23 +458,26 @@ class Controller:
                 except (subprocess.TimeoutExpired, subprocess.CalledProcessError, OSError) as exc:
                     capture_failures += 1
                     with self.lock:
-                        resume_autoplay = (
-                            self.autoplay_authorization and not self.autoplay_paused
-                            or resume_autoplay_generation == self.generation)
+                        resume_autoplay = self._continuous_autoplay()
                         attempts = (f"{capture_failures}, automatic recovery" if resume_autoplay
                                     else f"{capture_failures}/3")
                         capture_error = f"Capture failed ({attempts}); inputs off: {exc}"
-                        if not self._hold_pending(capture_error):
+                        if resume_autoplay:
+                            if not self._hold_pending(capture_error):
+                                self.stop(capture_error, pause_autoplay=False)
+                                self.state, self.last_error = "watching", None
+                        else:
                             self.fault(capture_error)
-                        resume_autoplay_generation = self.generation if resume_autoplay else None
-                    continuing = (resume_autoplay_generation == self.generation
-                                  and self._autoplay_target_matches())
-                    if (capture_failures >= 3 and not continuing
-                            or self.shutdown.wait(min(2., .5 * capture_failures))):
+                    if capture_failures >= 3 and not self._continuous_autoplay():
+                        break
+                    if self.shutdown.wait(min(2., .5 * capture_failures)):
+                        self.stop("Capture retry cancelled")
                         break
                     continue
                 with self.lock:
-                    frame = Frame(self.captures + 1, start, image)
+                    # Perception consumes the ID even if a profile change discards its result.
+                    self.captures += 1
+                    frame = Frame(self.captures, start, image)
                     profile, directory, perception = self.profile, self.profile_dir, self.perception
                 perception_started = time.monotonic()
                 if not profile:
@@ -476,12 +492,18 @@ class Controller:
                     self.latency.add("capture_ms", capture_ms)
                     self.latency.add("perception_ms", observation["perception_ms"])
                     self.latency.add("observation_age_ms", (time.monotonic() - start) * 1000)
+                    for stage, milliseconds in observation.get("perception_stages", {}).items():
+                        self.latency.add(stage, milliseconds)
                 with self.lock:
                     if self.profile is not profile or self.perception is not perception:
                         continue
-                    self.captures = frame.id
                     self.frame = frame
                     self.observation = observation
+                    if (self.hand_ready_watch and observation and observation.get("valid")
+                            and critical_ready(observation)):
+                        self.latency.add("post_action_hand_ready_ms",
+                                         max(0., frame.captured - self.hand_ready_watch["dispatched_at"]) * 1000)
+                        self.hand_ready_watch = None
                     if (observation and observation.get("valid") and critical_ready(observation)
                             and time.monotonic() - start <= .5):
                         self.last_trusted_capture = start
@@ -489,12 +511,7 @@ class Controller:
                         if self.state == "fault" and self.last_error == capture_error:
                             self.state = "ready" if profile else "connected"
                             self.last_error = None
-                            # A stop or reconfiguration during recovery cancels the saved intent.
-                            if resume_autoplay_generation == self.generation:
-                                self.autoplay_paused = False
-                                self.autoplay_pause_reason = None
                         capture_failures = 0
-                        resume_autoplay_generation = None
                         recovery = ("automatic play waiting for a valid battle"
                                     if self.autoplay_authorization and not self.autoplay_paused
                                     else "inputs remain off")
@@ -521,7 +538,12 @@ class Controller:
                 self.confirm()
                 if self.running and self.observation is not None:
                     self.step()
+                with self.lock:
+                    if self.session_id and self.frame is frame:
+                        self.decision_timing.observe(observation, frame.captured, self.last_decision,
+                                                     pending=self.pending is not None)
                 self.observe_result(frame, observation)
+                self._play_again_when_ready()
             except Exception as exc:
                 self.fault(f"Capture/inference failed: {exc}")
                 break
@@ -581,6 +603,30 @@ class Controller:
                 raise ValueError(f"Only {len(cards)}/8 cards detected; cycle cards manually or set the deck with d")
             from royale.cards import validate_deck
             return validate_deck(cards)
+
+    def configure_placement(self, mode, reference=None):
+        """Session-only positioning override; changing it always disarms input first."""
+        self.stop("Positioning configuration changed; disarmed")
+        with self.lock:
+            if not self.profile or not self.model or self.model_family != "all":
+                raise ValueError("Load a profile and an all-deck replay model before positioning")
+            settings = self.profile.model_dump()
+            settings.update(placement_mode=mode,
+                            placement_checkpoint=reference or self.profile.placement_checkpoint)
+            profile = Profile.model_validate(settings)
+            self.model.validate_profile(profile)
+            if mode != "baseline" and (
+                    getattr(self.model, "placement_predictor", None) is None
+                    or getattr(self.model, "placement_load_error", None)):
+                raise ValueError(getattr(self.model, "placement_load_error", None)
+                                 or "Placement checkpoint is unavailable")
+            self.profile = profile
+            if self.perception is not None:
+                self.perception.profile = profile
+            self.observation = self.last_decision = None
+            self.log("positioning", f"Placement mode: {mode}; inputs remain disarmed",
+                     checkpoint=profile.placement_checkpoint)
+            return profile
 
     def sync_deck(self):
         with self.lock:
@@ -666,20 +712,35 @@ class Controller:
             self.input_faults = []
             self.history = History(enemy_known=False)
             self.latency = Latency()
+            self.decision_timing = DecisionTiming()
+            self.hand_ready_watch = None
             if self.model_family in ("competitive", "combined"):
                 self.model.reset()
             if self.perception and reset_perception:
                 self.perception.reset()
             self.started = time.monotonic()
             self.session_id = identifier("session")
+            from royale.placement_experiments import SOURCES, profile_fingerprint
+            placement_predictor = getattr(self.model, "placement_predictor", None)
+            replay_digest = None
+            if self.model_family == "all" and isinstance(self.checkpoint, str):
+                from royale.multideck_learning import checkpoint_path
+                replay_path = checkpoint_path(self.checkpoint.removeprefix("all/"))
+                if replay_path.is_file():
+                    replay_digest = sha256(replay_path)
             atomic_json(WORKSPACE / "sessions" / self.session_id / "session.json",
                         {"id": self.session_id, "started_at": utc(), "model": self.checkpoint,
                          "profile": self.profile_dir.name, "outcome": None,
+                         "placement_profile_sha256": profile_fingerprint(self.profile),
+                         "replay_checkpoint_sha256": replay_digest,
+                         "placement_checkpoint_sha256": getattr(placement_predictor, "digest", None),
                          "decision_settings": {name: getattr(self.profile, name, None) for name in (
                              "policy_strategy", "defense_strategy", "tactical_strategy", "tower_priority",
-                             "positioning_strategy", "ranged_min_clearance", "ranged_deploy_seconds")},
-                         "source_files_at_start_sha256": {name: sha256(Path(__file__).with_name(name)) for name in (
-                             "board_tactics.py", "tactical_priorities.py", "positioning.py", "live_policy.py")},
+                             "model_advice_weight", "model_advice_min_probability", "tower_finish_strategy",
+                             "positioning_strategy", "ranged_min_clearance", "ranged_deploy_seconds",
+                             "placement_mode", "placement_checkpoint", "placement_max_entropy")},
+                         "source_files_at_start_sha256": {name: sha256(Path(__file__).with_name(name))
+                                                         for name in SOURCES},
                          "combination": self.model.metadata if self.model_family == "combined" else None,
                          "authorization": None, "experience_status": "quarantined"})
             self.log("session", "Dry-run started. Proposals never change confirmed action history.")
@@ -782,6 +843,7 @@ class Controller:
             self.autoplay_target = (self.adapter.serial, selected["index"] if selected else None)
             self.autoplay_paused = False
             self.autoplay_pause_reason = None
+            self.play_again_candidate = None
             if not self.running:
                 self.state, self.last_error = "watching", None
             self.log("control", "Automatic autoplay enabled; waiting for a recognized valid battle")
@@ -790,6 +852,7 @@ class Controller:
         with self.lock:
             if (not self.autoplay_authorization or self.autoplay_paused or self.armed
                     or self.pending or self.arm_request or self.shutdown.is_set()
+                    or self.gesture_process is not None
                     or not self.autoplay_available()):
                 return
             selected = getattr(self.adapter, "instance", None)
@@ -802,7 +865,104 @@ class Controller:
                 # Perception resets itself on actual nonbattle transitions.
                 self.start(reset_perception=False)
             # Keep the normal arming and dispatch checks, including the 500 ms limit.
-            self.arm(self.autoplay_authorization, experimental=True)
+            try:
+                self.arm(self.autoplay_authorization, experimental=True)
+            except ValueError as exc:
+                # Starting a session can age a previously fresh frame past the input gate.
+                if not (self._recoverable_observation_problem(str(exc))
+                        and self._wait_for_observation(str(exc))):
+                    raise
+
+    def _play_again_ready(self):
+        frame, obs = self.frame, self.observation
+        return bool(self._continuous_autoplay() and self.autoplay_available()
+                    and not self.shutdown.is_set() and self.model
+                    and self.profile.geometry_reviewed and frame and obs
+                    and not self.armed and self.gesture_process is None and not self.arm_request
+                    and not obs.get("battle") and not obs.get("battle_transition")
+                    and obs.get("screen") not in ("lobby", "practice_menu", "training_confirm")
+                    and obs.get("frame_id") == frame.id
+                    and 0 <= time.monotonic() - frame.captured <= .5)
+
+    def _play_again_when_ready(self):
+        with self.lock:
+            # Only an actual fresh battle releases the one-tap latch. Stop/Start
+            # and a loading/unknown screen must not retry the same rematch button.
+            if (self._runtime_problem() is None
+                    and self.observation.get("frame_id") == self.frame.id
+                    and 0 <= time.monotonic() - self.frame.captured <= .5):
+                self.play_again_clicked = False
+                self.play_again_candidate = None
+                return
+            if not self._play_again_ready():
+                self.play_again_candidate = None
+                return
+            now = time.monotonic()
+            if self.play_again_clicked or now - self.last_play_again_check < .75:
+                return
+            self.last_play_again_check = now
+            frame, observation, profile = self.frame, self.observation, self.profile
+            generation = self.generation
+        try:
+            if self.play_again_reader is None:
+                from royale.outcomes import PlayAgainReader
+                self.play_again_reader = PlayAgainReader()
+            reading = self.play_again_reader.read(frame.image)
+            if (reading is None and self.match_result and self.result_reader is not None
+                    and self.match_result.get("terminal_button") == "play_again"):
+                verified = self.result_reader.read(frame.image)
+                if verified and verified.get("outcome") == self.match_result.get("outcome"):
+                    reading = (verified.get("evidence") or {}).get("terminal_button")
+        except Exception as exc:
+            with self.lock:
+                self.play_again_candidate = None
+                if self.play_again_error is None:
+                    self.log("navigation", f"Play Again detection unavailable; no tap: {exc}")
+                self.play_again_error = str(exc)
+            return
+        with self.lock:
+            if (generation != self.generation or frame is not self.frame
+                    or observation is not self.observation or profile is not self.profile
+                    or not self._play_again_ready()):
+                self.play_again_candidate = None
+                return
+            self.play_again_error = None
+            previous = self.play_again_candidate
+            self.play_again_candidate = ({"reading": reading, "frame": frame.id, "captured": frame.captured}
+                                         if reading else None)
+            if (not reading or not previous or frame.id <= previous["frame"]
+                    or not 0 < frame.captured - previous["captured"] <= 3
+                    or abs(reading["target"][0] - previous["reading"]["target"][0]) > .025 * profile.width
+                    or abs(reading["target"][1] - previous["reading"]["target"][1]) > .025 * profile.height):
+                return
+            target = tuple(reading["target"])
+            # Two corroborated result frames resolve a pending battle transition,
+            # but never count its last card gesture as a confirmed play.
+            self.stop("Match finished; autoplay selecting Play Again", pause_autoplay=False)
+            if not self._play_again_ready():
+                return
+            if self.match_result is None:
+                self.record_observation(frame, observation, "result_unverified")
+            generation = self.generation
+            self.play_again_clicked = True
+            try:
+                process = self.adapter.dispatch_tap(target)
+            except OSError as exc:
+                self.fault(f"Play Again input failed; no retry: {exc}")
+                return
+            self.gesture_process = process
+            self.state = "watching"
+            self.last_decision = {"action_id": 0, "action": "PLAY AGAIN", "card": None, "tile": None,
+                                  "state": "dispatched", "frame_id": frame.id,
+                                  "reason": "Play Again selected; waiting for the next battle"}
+            # Reuse the one-in-flight input worker, without treating a menu tap
+            # as card latency or a confirmed gameplay action.
+            self.gesture_thread = threading.Thread(target=self._finish_gesture,
+                                                   args=(process, generation, None, True),
+                                                   daemon=True, name="mumu-play-again")
+            self.gesture_thread.start()
+            self.log("navigation", "Play Again tapped; waiting for the next battle",
+                     target=list(target), frame_ids=[previous["frame"], frame.id], evidence=reading)
 
     def _arm_when_ready(self):
         with self.lock:
@@ -813,7 +973,11 @@ class Controller:
                 self.arm_request = None
                 self.log("control", "Pending autoplay expired or cancelled; inputs remain off")
             elif self._runtime_problem() is None:
-                self.arm(request["authorization"], experimental=True)
+                try:
+                    self.arm(request["authorization"], experimental=True)
+                except ValueError as exc:
+                    if not self._recoverable_observation_problem(str(exc)):
+                        raise
 
     def arm(self, authorization, *, experimental=False):
         with self.lock:
@@ -864,6 +1028,7 @@ class Controller:
             if self.pending or self.gesture_process is not None:
                 return self.last_decision
             frame, obs, generation = self.frame, copy.deepcopy(self.observation), self.generation
+            obs["decision_timing"] = self.decision_timing.context(frame.captured)
             model, profile, family = self.model, self.profile, self.model_family
             max_age = 2.0 if self.model_family in BOARD_FAMILIES and not self.armed else .5
             problem = self._runtime_problem(max_age)
@@ -1009,6 +1174,10 @@ class Controller:
                             "last_checked_frame": frame.id, "last_checked_capture": fresh.captured}
             decision.update(state="dispatched_unconfirmed", execution_permitted=True,
                             target=list(target), input_mode="experimental_autoplay" if self.experimental_inputs else "validated")
+            if "placement_trace" in decision:
+                decision["placement_trace"].update(
+                    dispatched_card=identity, dispatched_tile=list(tile) if tile else None,
+                    dispatch_frame_id=fresh.id, landing_position_verified=False)
             self.state = "playing"
             try:
                 self.log("execution", "Gesture dispatched; awaiting visible confirmation", decision=decision)
@@ -1068,6 +1237,7 @@ class Controller:
             now, frame = time.monotonic(), self.frame
             deadline = p["time"] + CONFIRMATION_TIMEOUT
             continuous = self._continuous_autoplay()
+            resynced = False
             issue = None
             if not obs or not frame:
                 issue = "observation missing"
@@ -1112,10 +1282,15 @@ class Controller:
                 else:
                     p.pop("unchanged_since", None)
                     p["unchanged_frames"] = 0
+                resynced = action_confirmation.observe_resync(
+                    p, obs, frame.id, frame.captured,
+                    eligible=(continuous and frame.captured - p["time"] >= CONFIRMATION_RESYNC_AFTER
+                              and self.gesture_process is None and self._runtime_problem() is None))
                 p["decision"]["confirmation"] = action_confirmation.evidence(p)
                 self.record_observation(frame, obs, "after", p["decision"])
             if issue:
                 p["last_frame_issue"] = issue
+                p.pop("resync", None)
 
             # Consume in-window evidence before expiring, even if its processing
             # crosses the deadline. ADB success alone still cannot confirm a play.
@@ -1131,6 +1306,17 @@ class Controller:
                                               key=lambda e: e.get("time") or 0)[-64:]
                 self.confirmed += 1
                 self.latency.add("confirmation_ms", (now - p["time"]) * 1000)
+                stages = {}
+                for key in ("resource", "slot_departure", "replacement"):
+                    stamp = p.get(f"first_{key}_capture")
+                    if isinstance(stamp, (int, float)) and stamp >= p["time"]:
+                        stages[key + "_ms"] = (stamp - p["time"]) * 1000
+                        self.latency.add("confirmation_" + key + "_ms", stages[key + "_ms"])
+                p["decision"]["confirmation_stages"] = stages
+                if not confirmed_obs.get("valid"):
+                    self.hand_ready_watch = {"dispatched_at": p["time"]}
+                else:
+                    self.latency.add("post_action_hand_ready_ms", (now - p["time"]) * 1000)
                 p["decision"]["state"] = "confirmed"
                 if p.get("recovering"):
                     if p.get("original_reason") is None:
@@ -1150,6 +1336,22 @@ class Controller:
                 self.pending = None
                 self.armed = self.experimental_inputs = False
                 self.state, self.last_error = "dry_run", None
+            elif resynced and not p.get("confirmation_source"):
+                # Missed spending/cycle evidence must not block the rest of the match.
+                # Retire the unresolved action, without confirming it or replaying its gesture.
+                evidence = p["resync"]
+                reason = "Confirmation incomplete; autoplay replanning from stable current hand and elixir"
+                p["decision"].update(
+                    state="unconfirmed", reason=reason,
+                    recovery={"source": "fresh_current_state", "frame_ids": evidence["frame_ids"],
+                              "stable_seconds": evidence["last_capture"] - evidence["since"],
+                              "action_confirmed": False})
+                self.rejected += 1
+                self.log("confirmation", reason, decision=p["decision"])
+                self.record_observation(frame, obs, "confirmation_resync", p["decision"])
+                self.pending = None
+                self.armed = self.experimental_inputs = False
+                self.state, self.last_error = "dry_run", None
             elif now > deadline:
                 if self._hold_pending("Confirmation delayed: " + action_confirmation.missing(p)):
                     return
@@ -1162,6 +1364,7 @@ class Controller:
     def status(self):
         with self.lock:
             return {"state": self.state, "armed": self.armed, "running": self.running,
+                    "decision_timing": self.decision_timing.summary(),
                     "input_mode": "experimental_autoplay" if self.armed and self.experimental_inputs else
                     "validated" if self.armed else "off",
                     "autoplay_pending": self.arm_request is not None,

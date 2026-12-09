@@ -1,4 +1,4 @@
-"""Visible HUD, health-bar candidates and temporal state; no private game telemetry."""
+"""Visible HUD, unit positions and temporal state; only tower health is measured."""
 from __future__ import annotations
 
 import re
@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from royale.board_state import ActionMemory, SCHEMA, Tracker
+from royale.board_tracking import board_coverage
 from royale.cards import CARDS, base_card
 from royale.deck_detection import DeckDetection
 from royale.opponent import OpponentBelief
@@ -42,8 +43,8 @@ def _inside(point, rect):
     return x <= point[0] < x + w and y <= point[1] < y + h
 
 
-def healthbar_candidates(frame, profile):
-    """Detect visible team-colored bars. A bar is not a classified troop or exact foot position."""
+def unit_markers(frame, profile):
+    """Fallback team/position markers, without measuring bar fill or unit health."""
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     scale = profile.width / 900
     polygon = np.zeros(frame.shape[:2], dtype=np.uint8)
@@ -97,15 +98,13 @@ def healthbar_candidates(frame, profile):
                          for offset in (-3, -2, -1, 0, 1, 2, 3))
             if min(top, bottom) < .55:
                 continue
-            bright = (hsv[cy, left:right, 2] >= 150).sum()
-            fraction = round(float(bright) / full_width, 3) if w <= full_width <= 130 * scale else None
             tile = profile.screen_to_tile(x + full_width / 2, y + h)
             if not 0 <= tile[0] <= 17 or not 0 <= tile[1] <= 31:
                 continue
             detections.append({"team": team, "card": None, "tile": list(tile),
-                               "bbox": [x, y, full_width, h], "health_fraction": fraction,
+                               "bbox": [x, y, full_width, h],
                                "confidence": .65, "position_reference": "healthbar",
-                               "position_uncertainty_tiles": 3., "source": "color_healthbar_candidate"})
+                               "position_uncertainty_tiles": 3., "source": "color_unit_marker"})
     return detections
 
 
@@ -305,6 +304,8 @@ class BoardPerception:
         else:
             observation = perceive(frame, self.profile, self.directory)
         observation.update(schema=SCHEMA, frame_id=frame_id, captured=captured, history_complete=False)
+        stages = {"battle_gate_ms": (time.monotonic() - started) * 1000}
+        observation["perception_stages"] = stages
         observation["screen"] = "battle" if observation["battle"] else "unknown"
         if not observation["battle"]:
             self.deck_detection.observe([], None, captured)
@@ -319,20 +320,25 @@ class BoardPerception:
                 self.reset()
             observation.update(entities=[], towers={}, clock={"valid": False, "elapsed": None, "remaining": None},
                                events=[], ability={"known": False, "ready": False}, board_ready=False)
+            observation["board_coverage"] = board_coverage(observation)
             return observation
         self.nonbattle = 0
         self.last_battle_captured = captured
+        hud_started = time.monotonic()
         if captured - self.last_ocr >= .35:
             self._hud(frame, captured)
             self.last_ocr = captured
         if self.learned:
             self._resource(frame, captured)
+        stages["hud_recognition_ms"] = (time.monotonic() - hud_started) * 1000
         observation.update(clock=dict(self.clock), towers=dict(self.towers), tower_hp=dict(self.towers),
                            timer=self.clock.get("remaining"), elixir_estimate=self.number_elixir)
         if self.learned:
+            hand_started = time.monotonic()
             hand, evidence = self.learned.hand(frame, self.profile)
             next_evidence = (self.learned.next_card(frame, self.profile)
                              if self.profile.next_card_region else None)
+            stages["hand_recognition_ms"] = (time.monotonic() - hand_started) * 1000
             detected = self.deck_detection.observe(evidence, next_evidence, captured)
             observation.update(detected_deck=detected, next_card_evidence=next_evidence)
             hand_valid = None not in hand and len(set(hand)) == 4
@@ -359,13 +365,18 @@ class BoardPerception:
                                          + " Waiting for a matching hand." + progress)
         elif self.number_elixir is not None and observation["elixir"] is not None:
             observation["elixir"] = min(observation["elixir"], self.number_elixir)
-        bars = healthbar_candidates(frame, self.profile)
+        # The learned detector already supplies team and feet; no bar scan is needed.
+        units_started = time.monotonic()
+        bars = [] if self.learned else unit_markers(frame, self.profile)
         detections = (self.learned.units(frame, self.profile, bars) if self.learned else
                       self.detector.detect(frame, self.profile, bars) if self.detector else bars)
+        stages["unit_detection_ms"] = (time.monotonic() - units_started) * 1000
+        # Preserve the model input shape with an explicitly unknown unit-HP channel.
+        detections = [{**entity, "health_fraction": None} for entity in detections]
         observation["entities"] = self.tracker.update(detections, captured)
         observation["recent_enemy_positions"] = self.tracker.recent_enemy_positions(captured)
         observation["entity_mode"] = ("learned_tile_detector" if self.learned else
-                                      "onnx_detector" if self.detector else "unclassified_healthbar_candidates")
+                                      "onnx_detector" if self.detector else "unclassified_team_markers")
         observation["board_ready"] = bool((self.learned or self.detector)
                                          and observation["valid"] and self.clock["valid"])
         ability = {"known": False, "ready": False, "card": self.profile.ability_card}
@@ -388,6 +399,7 @@ class BoardPerception:
             observation["events"] + [dict(e) for e in self.opponent.events],
             key=lambda e: e.get("time") if e.get("time") is not None else -1)[-64:]
         observation["history_complete"] = bool(self.clock.get("valid") and self.memory.previous)
+        observation["board_coverage"] = board_coverage(observation)
         observation["perception_ms"] = round((time.monotonic() - started) * 1000, 2)
         observation["ocr_error"] = self.ocr_error
         return observation
@@ -401,7 +413,5 @@ def overlay(frame, observation, profile):
         color = colors.get(entity["team"], colors["unknown"])
         cv2.rectangle(image, (x, y), (x + w, y + h), color, 2)
         label = f"#{entity['track_id']} {entity.get('card') or '?'} {entity['team']}"
-        if entity.get("health_fraction") is not None:
-            label += f" ~{entity['health_fraction']:.0%}"
         cv2.putText(image, label, (x, max(18, y - 8)), cv2.FONT_HERSHEY_SIMPLEX, .42, color, 1)
     return image

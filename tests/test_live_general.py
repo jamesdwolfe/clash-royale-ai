@@ -102,6 +102,8 @@ def test_all_card_preview_returns_correct_identity_without_invented_history(monk
     decision = model.predict(observation, p)
     assert decision["card"] == "giant" and decision["tile"] == [7, 20]
     assert decision["execution_permitted"] is False
+    assert decision["board_input"]["consumer"] == "not_used_by_replay_network"
+    assert not decision["board_input"]["neural_board_features"]
     assert "clock unavailable" not in decision["input_limitations"]
     inputs = model.inputs(p, observation)
     assert inputs["clock"][0, 0].item() > 0
@@ -125,6 +127,10 @@ def test_live_board_assistance_leads_spells_through_capture_and_drag_delay(monke
     decision = model.predict(obs, p)
     assert decision["card"] == card and decision["tile"] == [13, expected_y]
     assert decision["execution_permitted"] is False
+    assert decision["board_input"]["consumer"] == "engineered_tactics"
+    assert decision["board_input"]["coverage"]["visible_units"] == 2
+    assert decision["spell_forecast"]["target"] == decision["tile"]
+    assert decision["spell_forecast"]["frame_to_impact_seconds"] > 1.
     assert obs["captured"] == 100. and "observation_age_seconds" not in obs
 
 

@@ -234,11 +234,13 @@ def load_shard(directory, descriptor, verify=True):
     return data
 
 
-def observations(data, ids):
+def observations(data, ids, *, history_length=HISTORY, age_seconds=60.):
+    if type(history_length) is not int or not 1 <= history_length <= 256 or age_seconds <= 0:
+        raise ValueError("Invalid event-history contract")
     row = data["rows"][ids]
     battle, side, tick, end = row[:, 0], row[:, 1], row[:, 2], row[:, 3]
     start = data["event_start"][battle]
-    indices = end[:, None] + np.arange(-HISTORY, 0)
+    indices = end[:, None] + np.arange(-history_length, 0)
     valid = indices >= start[:, None]
     e = data["events"][np.maximum(indices, 0)]
     card = np.where(valid, e[:, :, 2], 0).astype(np.int64)
@@ -247,7 +249,7 @@ def observations(data, ids):
     x = np.where(side[:, None] == 0, e[:, :, 4], 17 - e[:, :, 4])
     y = np.where(side[:, None] == 0, 31 - e[:, :, 5], e[:, :, 5])
     placed = (e[:, :, 3] == 2) & valid
-    numeric = np.stack((relative_side, np.minimum((tick[:, None] - e[:, :, 0]) / 1200, 1),
+    numeric = np.stack((relative_side, np.minimum((tick[:, None] - e[:, :, 0]) / (20 * age_seconds), 1),
                         np.where(placed, x / 17, 0), np.where(placed, y / 31, 0),
                         (e[:, :, 3] == 1), placed, valid), axis=-1).astype(np.float32)
     numeric *= valid[:, :, None]
@@ -256,10 +258,10 @@ def observations(data, ids):
             "cards": card, "history": numeric, "clock": (tick[:, None] / 7200).astype(np.float32)}
 
 
-def batch_arrays(data, ids, with_next=True):
+def batch_arrays(data, ids, with_next=True, *, history_length=HISTORY, age_seconds=60.):
     ids = np.asarray(ids)
     row = data["rows"][ids]
-    result = observations(data, ids)
+    result = observations(data, ids, history_length=history_length, age_seconds=age_seconds)
     result["action"] = row[:, 4].astype(np.int64)
     # These are supervision metadata. observations() and the policy never consume them.
     result["perspective_outcome"] = np.where(
@@ -270,7 +272,8 @@ def batch_arrays(data, ids, with_next=True):
     if "cohort" in data:
         result["cohort"] = data["cohort"][ids].astype(np.int64)
     if with_next:
-        result.update({f"next_{k}": v for k, v in observations(data, row[:, 5]).items()})
+        result.update({f"next_{k}": v for k, v in observations(
+            data, row[:, 5], history_length=history_length, age_seconds=age_seconds).items()})
         done = row[:, 5] == ids
         result["done"] = done.astype(np.float32)
         result["reward"] = (data["outcomes"][row[:, 0]] * (1 - 2 * row[:, 1]) * done).astype(np.float32)

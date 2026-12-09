@@ -19,7 +19,25 @@ RANGED = {"archers", "musketeer"}
 FIREBALL_VALUE = {"skeleton": .33, "bat": .4, "spear-goblin": 2 / 3,
                  "goblin": 2 / 3, "minion": 1., "archer": 1.5,
                  "musketeer": 4., "wizard": 4., "witch": 3.,
-                 "bomber": 2., "dart-goblin": 3., "firecracker": 3.}
+                 "bomber": 2., "dart-goblin": 3., "firecracker": 3.,
+                 "princess": 3., "flying-machine": 4., "magic-archer": 4.,
+                 "ice-wizard": 3., "electro-wizard": 3.5, "night-witch": 3.,
+                 "skeleton-dragon": 2., "barbarian": 1., "royal-recruit": 7 / 6}
+UNIT_ALIASES = {"archers": "archer", "minions": "minion", "bats": "bat",
+                "skeletons": "skeleton", "spear-goblins": "spear-goblin",
+                "goblins": "goblin", "barbarians": "barbarian",
+                "skeleton-dragons": "skeleton-dragon"}
+
+
+def unit_identity(entity):
+    identity = base_card(entity.get("unit") or entity.get("card") or "")
+    return UNIT_ALIASES.get(identity, identity)
+
+
+def is_combat_threat(entity):
+    identity = base_card(entity.get("unit") or entity.get("card") or "")
+    info = CARDS.get(identity)
+    return identity not in ("bomb", "axe") and not (info and info.kind == "spell")
 
 
 def distance(a, b):
@@ -65,7 +83,29 @@ def defensive_coverage(defenders, threats, *, allocated=True):
     return coverage
 
 
-def select(observation, profile, mask, neural_scores):
+def replay_preference(scores, mask, deck):
+    """Use card probability mass, not a single tile's probability, to rank cards."""
+    legal_scores = np.where(mask & np.isfinite(scores), scores, -np.inf).astype(float)
+    card_mass = np.logaddexp.reduce(legal_scores[2:].reshape(8, 576), axis=1)
+    play_mass = float(np.logaddexp.reduce(card_mass))
+    gates = np.array([legal_scores[0], legal_scores[1], play_mass])
+    total = float(np.logaddexp.reduce(gates))
+    if not math.isfinite(total):
+        return {"gate": "wait", "gate_probability": 0., "card": None}, np.zeros(8)
+    gate = int(np.argmax(gates))
+    advice = {"gate": ("wait", "ability", "play")[gate],
+              "gate_probability": float(np.exp(gates[gate] - total)), "card": None}
+    relative = np.zeros(8)
+    if math.isfinite(play_mass):
+        slot = int(np.argmax(card_mass))
+        relative = np.clip(card_mass - card_mass[slot], -2., 0.)
+        tile = int(np.argmax(legal_scores[2 + slot * 576:2 + (slot + 1) * 576]))
+        advice.update(card=deck[slot], tile=[tile % 18, tile // 18],
+                      card_probability=float(np.exp(card_mass[slot] - play_mass)))
+    return advice, relative
+
+
+def select(observation, profile, mask, neural_scores, *, diagnostics=None):
     validate_deck(profile.deck)
     if not observation.get("board_ready"):
         return 0, "Waiting for readable board", []
@@ -87,6 +127,16 @@ def select(observation, profile, mask, neural_scores):
             enemy.append(entity)
     elixir = observation.get("elixir") or 0
     deck = sorted(profile.deck)
+    advice_weight = getattr(profile, "model_advice_weight", 0.)
+    advice, card_prior = replay_preference(neural_scores, mask, deck)
+    advice.update(enabled=advice_weight > 0, weight=advice_weight)
+    confident_advice = (advice_weight > 0 and advice["gate"] == "play"
+                        and advice["gate_probability"] >= .5
+                        and advice.get("card_probability", 0) >= getattr(
+                            profile, "model_advice_min_probability", .4))
+    advised_card = advice["card"] if confident_advice else None
+    if diagnostics is not None:
+        diagnostics["model_advice"] = advice
     candidates = {}
     ranged_fields, blocked_ranged = {}, set()
     towers = observation.get("towers") or {}
@@ -96,7 +146,8 @@ def select(observation, profile, mask, neural_scores):
                and sum(t["hp"] for t in own_hp) > sum(t["hp"] for t in enemy_hp))
     protect_lead = leading and clock.get("phase") == "overtime" and clock.get("remaining", 600) < 30
 
-    def propose(card, target, utility, reason, *, threat=None, intent=None, anchor=None):
+    def propose(card, target, utility, reason, *, threat=None, intent=None, anchor=None,
+                priority=0, tower_finish=None, source="tactics"):
         card = deck_identity(card, deck)
         if card is None:
             return
@@ -104,8 +155,17 @@ def select(observation, profile, mask, neural_scores):
         legal = np.flatnonzero(mask[2 + slot * 576:2 + (slot + 1) * 576])
         if not len(legal):
             return
+        if advice_weight > 0 and threat is not None and threat["tile"][1] >= 20:
+            priority = max(priority, 1)
+        trace = {"card": card, "target": list(target), "reason": reason, "utility": float(utility),
+                 "context": {"threat": threat, "intent": intent, "anchor": anchor},
+                 "priority": priority, "source": source}
+        if tower_finish is not None:
+            trace["tower_finish"] = tower_finish
+        if diagnostics is not None:
+            diagnostics["proposals"].append(trace)
         placement = None
-        if (getattr(profile, "positioning_strategy", "legacy") == "threat_aware"
+        if ((getattr(profile, "positioning_strategy", "legacy") == "threat_aware" or source == "replay")
                 and CARDS[card].kind != "spell"):
             from royale.positioning import RANGED as PROTECTED_RANGED, RangedSafety, choose_tile
             if base_card(card) in PROTECTED_RANGED and card not in ranged_fields:
@@ -113,7 +173,7 @@ def select(observation, profile, mask, neural_scores):
             chosen = choose_tile(card, target, legal, observation,
                                  neural_scores[2 + slot * 576:2 + (slot + 1) * 576],
                                  threat=threat, intent=intent, anchor=anchor, profile=profile,
-                                 safety=ranged_fields.get(card))
+                                 safety=ranged_fields.get(card), diagnostics=trace)
             if chosen is None:
                 if base_card(card) in PROTECTED_RANGED:
                     blocked_ranged.add(card)
@@ -123,6 +183,9 @@ def select(observation, profile, mask, neural_scores):
             # Spell aims already passed impact-time coverage checks; never shift them.
             delta = (legal % 18 - target[0])**2 + (legal // 18 - target[1])**2
             tile = int(legal[np.argmin(delta)])
+            trace.update(tactical_anchor=list(target), preferred_tile=list(target),
+                         selected_tile=[tile % 18, tile // 18], status="selected",
+                         constraint="validated_spell_aim" if CARDS[card].kind == "spell" else "legacy_anchor")
         action = 2 + slot * 576 + tile
         defense = None
         if threat is not None and (getattr(profile, "tactical_strategy", "basic") == "matchups"
@@ -130,34 +193,46 @@ def select(observation, profile, mask, neural_scores):
             from royale.tactical_priorities import matchup, tower_danger
             adjustment, tags = (matchup(card, threat, enemy)
                                 if getattr(profile, "tactical_strategy", "basic") == "matchups" else (0., []))
-            priority, danger = (tower_danger(threat, observation)
-                                if getattr(profile, "tower_priority", False) else (0., {}))
-            utility += adjustment + priority
+            danger_bonus, danger = (tower_danger(threat, observation)
+                                    if getattr(profile, "tower_priority", False) else (0., {}))
+            utility += adjustment + danger_bonus
             defense = {**danger, "matchup_adjustment": adjustment, "matchup_reasons": tags}
         prior = float(neural_scores[action])
-        score = utility + .08 * max(-20., prior) if math.isfinite(prior) else -math.inf
-        if score > candidates.get(action, {}).get("score", -math.inf):
+        # Reward agreement without suppressing every fallback when the preferred
+        # card has no useful target (for example, a spell on an empty board).
+        adjustment = advice_weight * (2. + float(card_prior[slot])) if tower_finish is None else 0.
+        score = (utility if tower_finish is not None else
+                 utility + .08 * max(-20., prior) + adjustment if math.isfinite(prior) else -math.inf)
+        if priority and math.isfinite(score):
+            score = max(.01, score)
+        trace.update(action_id=action, candidate_score=float(score) if math.isfinite(score) else None,
+                     model_adjustment=adjustment)
+        previous = candidates.get(action, {})
+        if math.isfinite(score) and (priority, score) > (
+                previous.get("priority", -1), previous.get("score", -math.inf)):
             candidates[action] = {"action_id": action, "card": card,
                                   "tile": [tile % 18, tile // 18], "score": score,
-                                  "neural_log_score": prior, "reason": reason}
+                                  "neural_log_score": prior if math.isfinite(prior) else None,
+                                  "reason": reason, "priority": priority, "source": source,
+                                  "model_adjustment": adjustment}
+            if tower_finish is not None:
+                candidates[action]["tower_finish"] = tower_finish
             if placement is not None:
                 candidates[action]["positioning"] = placement
             if defense is not None:
                 candidates[action]["defense"] = defense
 
-    threats = [e for e in enemy if e["tile"][1] >= 13]
+    threats = [e for e in enemy if e["tile"][1] >= 13 and is_combat_threat(e)]
     spatial = getattr(profile, "positioning_strategy", "legacy") == "threat_aware"
     if spatial:
         from royale.positioning import RANGED as RANGED_UNITS
         threats = [e for e in threats if not (
             (info := CARDS.get(base_card(e.get("card") or e.get("unit") or "")))
             and info.kind == "building" and not info.win_condition and e["tile"][1] < 18)]
-    # Lethal is considered only with explicit, level-reviewed spell damage.
-    for name, position in (("enemy_left", (3, 6)), ("enemy_right", (14, 6)), ("enemy_king", (8, 2))):
-        tower = towers.get(name, {})
-        for card, damage in getattr(profile, "spell_tower_damage", {}).items():
-            if tower.get("valid") and 0 < tower.get("hp", 0) <= damage:
-                propose(card, position, 30 if name == "enemy_king" else 18, "Verified spell lethal")
+    from royale.spell_finishing import finishing_options
+    for option in finishing_options(observation, profile, mask,
+                                    urgent_defense=any(e["tile"][1] >= 20 for e in threats)):
+        propose(**option)
     coverage = defensive_coverage(own, threats,
                                   allocated=getattr(profile, "defense_strategy", "capability") == "allocated")
     for threat, defended in zip(threats, coverage):
@@ -200,21 +275,44 @@ def select(observation, profile, mask, neural_scores):
         legal = np.flatnonzero(mask[2 + slot * 576:2 + (slot + 1) * 576])
         aims = np.column_stack((legal % 18, legal // 18))
         delays = impact_delay(observation, profile, card, aims)
-        for target, cluster in spell_targets(enemy, legal, radius=SPELL_RADII[base],
-                                              delay=delays, observation=observation):
-            units = [e.get("unit") or e.get("card") for e in cluster]
+        minimum = 1 if advice_weight > 0 and base == "fireball" else 2
+        spell_audit = {}
+        targets = spell_targets(enemy, legal, radius=SPELL_RADII[base],
+                                delay=delays, observation=observation,
+                                minimum_targets=minimum, diagnostics=spell_audit)
+        spell_audit.update(value_rejections=0, proposed=0, best_value=0.)
+        if diagnostics is not None:
+            diagnostics.setdefault("spells", {})[card] = spell_audit
+        for target, cluster in targets:
+            units = [unit_identity(e) for e in cluster]
+            priority = int(advice_weight > 0 and any(e["tile"][1] >= 20 for e in cluster))
             if base == "arrows":
                 fragile = sum(unit in SWARM for unit in units)
                 fragile_value = sum(FIREBALL_VALUE.get(unit, 0.) for unit in units if unit in SWARM)
                 # A full Archer pair is a three-elixir target.
                 if fragile >= 3 or fragile_value >= 3:
+                    spell_audit["proposed"] += 1
                     propose(card, target, 4 + fragile * 1.5 + .6 * len(cluster),
-                            "Clear dense predicted swarm at impact")
+                            "Clear dense predicted swarm at impact", priority=priority)
+                else:
+                    spell_audit["value_rejections"] += 1
+                spell_audit["best_value"] = max(spell_audit["best_value"], fragile_value)
             else:
                 value = sum(FIREBALL_VALUE.get(unit, 1.) for unit in units)
-                if value >= 4:
+                tower_hit = any(towers.get(name, {}).get("valid") and towers[name].get("hp", 0) > 0
+                                and distance(target, position) <= SPELL_RADII[base] - .25
+                                for name, position in (("enemy_left", (3, 6)), ("enemy_right", (14, 6))))
+                combined_value = value + (1. if tower_hit and value >= 3 and advice_weight > 0 else 0.)
+                spell_audit["best_value"] = max(spell_audit["best_value"], combined_value)
+                if combined_value >= 4:
+                    spell_audit["proposed"] += 1
                     propose(card, target, 2 + value + 1.2 * max(0, len(cluster) - 2),
-                            "Hit dense predicted troop cluster at impact")
+                            "Hit valuable troop and tower at impact" if tower_hit
+                            else "Follow replay advice: hit valuable predicted target" if len(cluster) == 1
+                            else "Hit dense predicted troop cluster at impact",
+                            priority=priority, source="replay" if len(cluster) == 1 else "tactics")
+                else:
+                    spell_audit["value_rejections"] += 1
 
     for center in enemy:
         cluster = [e for e in enemy if distance(e["tile"], center["tile"]) <= 2.5]
@@ -231,6 +329,33 @@ def select(observation, profile, mask, neural_scores):
             if len(cluster) >= 3 and value >= spec.cost:
                 propose(card, center["tile"], 2 + value, "Control visible troop cluster")
 
+    home_threats = [e for e in threats if e["tile"][1] >= 17]
+    supports = [e for e in own if 18 <= e["tile"][1] <= 23
+                and (support_spec := CARDS.get(base_card(e.get("card") or ""))) is not None
+                and support_spec.kind == "troop" and not support_spec.win_condition
+                and e.get("confidence", 0) >= .75 and e.get("track_age_seconds", 0) >= 1.]
+    hog = deck_identity("hog-rider", deck)
+    counterpush = bool(advice_weight > 0 and hog and not home_threats and supports
+                       and mask[2 + deck.index(hog) * 576:2 + (deck.index(hog) + 1) * 576].any()
+                       and elixir >= profile.costs[hog] + 1
+                       and not any(base_card(e.get("card") or e.get("unit") or "") == "hog-rider" for e in own)
+                       and not protect_lead)
+    if diagnostics is not None and hog:
+        diagnostics["pressure"] = {"card": hog, "home_threats": len(home_threats),
+                                   "support_count": len(supports), "counterpush_available": counterpush,
+                                   "elixir": elixir, "normal_reserve": 2}
+    if counterpush:
+        leader = min(supports, key=lambda e: e["tile"][1])
+        lane = 3 if leader["tile"][0] < 9 else 14
+        if not any(CARDS.get(base_card(e.get("card") or ""), CARDS["knight"]).kind == "building"
+                   and abs(e["tile"][0] - lane) < 6 for e in enemy):
+            propose(hog, (lane, 19), 6., "Counterpush with visible surviving support")
+            counterpush = any(c["card"] == hog and c["reason"] == "Counterpush with visible surviving support"
+                              for c in candidates.values())
+        else:
+            counterpush = False
+        if diagnostics is not None:
+            diagnostics["pressure"]["counterpush_available"] = counterpush
     if not threats:
         for tank in [e for e in own if e.get("card") == "giant" and e["tile"][1] < 27]:
             support = [e for e in own if e.get("card") != "giant" and distance(e["tile"], tank["tile"]) < 6]
@@ -267,15 +392,53 @@ def select(observation, profile, mask, neural_scores):
                 if details and elixir >= details[0] + 2 and CARDS[details[2]].kind == "troop":
                     propose(card, (lane, 19 if CARDS[details[2]].win_condition else 28), 2,
                             "Mirror observed troop play")
+    if advised_card and CARDS[advised_card].kind != "spell":
+        spec = CARDS[advised_card]
+        threat = max(threats, key=lambda e: e["tile"][1]) if threats else None
+        compatible = (threat is None or not spec.win_condition
+                      and base_card(advised_card) != "elixir-collector"
+                      and ((base_card(threat.get("unit") or threat.get("card") or "") not in AIR)
+                           or spec.hits_air))
+        if compatible and not (protect_lead and elixir < 9 and threat is None):
+            propose(advised_card, advice["tile"], 4.5 + advice["card_probability"],
+                    "Follow confident replay recommendation", threat=threat, source="replay")
+        else:
+            advice["veto"] = "preserve_defense_or_late_lead"
     if mask[1] and threats:
         prior = float(neural_scores[1])
         if math.isfinite(prior):
             candidates[1] = {"action_id": 1, "card": profile.ability_card, "tile": None,
                              "score": 3 + .08 * max(-20., prior), "neural_log_score": prior,
+                             "priority": int(advice_weight > 0 and any(e["tile"][1] >= 20 for e in threats)),
                              "reason": "Use verified ready ability against a visible threat"}
-    ordered = sorted(candidates.values(), key=lambda c: -c["score"])
+    pressure_available = bool(
+        hog and not threats and not protect_lead and elixir >= profile.costs[hog] + 2
+        and any(c["card"] == hog for c in candidates.values())
+        and not any(base_card(e.get("card") or e.get("unit") or "") == "hog-rider" for e in own)
+        and not any(CARDS.get(base_card(e.get("card") or ""), CARDS["knight"]).kind == "building" for e in enemy)
+        and not any(CARDS[c["card"]].kind == "spell" for c in candidates.values()))
+    pressure_seconds = (observation.get("decision_timing") or {}).get("safe_pressure_wait_seconds", 0.)
+    release_pressure = (advice_weight > 0 and pressure_available
+                        and isinstance(pressure_seconds, (int, float))
+                        and math.isfinite(pressure_seconds) and pressure_seconds >= 2.)
+    if release_pressure:
+        for candidate in candidates.values():
+            if candidate["card"] == hog:
+                candidate.update(priority=1, reason="Release sustained safe Hog pressure window")
+    if diagnostics is not None and hog:
+        diagnostics["pressure"].update(pressure_available=pressure_available,
+                                       safe_wait_seconds=pressure_seconds, released=release_pressure)
+    ordered = sorted(candidates.values(), key=lambda c: (-c.get("priority", 0), -c["score"]))
+    if (advice_weight > 0 and advice["gate"] == "wait" and advice["gate_probability"] >= .5
+            and not threats and elixir < 9
+            and not counterpush
+            and not release_pressure
+            and not any(c.get("tower_finish") or CARDS[c["card"]].kind == "spell" for c in ordered)):
+        advice["followed_wait"] = True
+        return 0, "Follow replay recommendation to wait", ordered[:5]
     if not ordered or ordered[0]["score"] <= 0:
         if blocked_ranged:
             return 0, "No safe ranged deployment for " + ", ".join(sorted(blocked_ranged)), ordered[:5]
         return 0, "Save elixir for a useful play", ordered[:5]
+    advice["followed_card"] = confident_advice and ordered[0]["card"] == advised_card
     return ordered[0]["action_id"], ordered[0]["reason"], ordered[:5]

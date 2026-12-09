@@ -34,8 +34,12 @@ def observe(pending, observation, deck):
                            else observation.get("elixir_verified") or observation.get("valid"))
                       and isinstance(elixir, (int, float)) and math.isfinite(elixir)
                       and 0 <= elixir <= 10)
+    captured = observation.get("captured")
+    timed = isinstance(captured, (int, float)) and math.isfinite(captured)
     if pending["cost"] == 0 or resource_known and elixir <= pending["elixir"] - 1:
         pending["resource_seen"] = True
+        if timed:
+            pending.setdefault("first_resource_capture", captured)
 
     candidate, complete = None, False
     if pending["kind"] == "ability":
@@ -53,6 +57,24 @@ def observe(pending, observation, deck):
             pending["slot_transition_seen"] = False
         elif hand[slot] is None and len(unchanged) == 3 and learned:
             pending["slot_transition_seen"] = True
+            if timed:
+                pending.setdefault("first_slot_departure_capture", captured)
+        # Spending a full cost plus the played slot disappearing on two fresh
+        # frames confirms execution; it does not make the unreadable hand playable.
+        full_spend = (resource_known and pending["cost"] > 0
+                      and pending["elixir"] - elixir >= pending["cost"])
+        frame_id = observation.get("frame_id")
+        departure = (learned and not conflicting and hand[slot] is None and len(unchanged) == 3
+                     and full_spend and timed and type(frame_id) is int)
+        if departure:
+            if (frame_id > pending.get("last_departure_frame", -1)
+                    and captured > pending.get("last_departure_capture", -math.inf)):
+                pending["spent_departure_frames"] = pending.get("spent_departure_frames", 0) + 1
+                pending["last_departure_frame"], pending["last_departure_capture"] = frame_id, captured
+            if pending.get("spent_departure_frames", 0) >= max(2, pending["required_frames"]):
+                return "observed_spend_and_slot_departure"
+        else:
+            pending["spent_departure_frames"] = 0
         replacement = hand[slot]
         # A dimmed, unaffordable card elsewhere must not hide a verified slot cycle.
         # At least two untouched slots must still agree; any visible conflict vetoes it.
@@ -60,6 +82,8 @@ def observe(pending, observation, deck):
                 and replacement not in before):
             candidate = ("play", replacement)
             complete = len(unchanged) == 3
+            if timed:
+                pending.setdefault("first_replacement_capture", captured)
 
     if candidate is None or candidate != pending.get("evidence_candidate"):
         pending["evidence_frames"] = 0
@@ -92,7 +116,30 @@ def evidence(pending):
             "matching_frames": pending["evidence_frames"],
             "required_frames": pending["required_frames"],
             "last_frame_id": pending["last_checked_frame"],
-            "last_frame_issue": pending.get("last_frame_issue")}
+            "last_frame_issue": pending.get("last_frame_issue"),
+            "spent_departure_frames": pending.get("spent_departure_frames", 0),
+            "first_resource_capture": pending.get("first_resource_capture"),
+            "first_slot_departure_capture": pending.get("first_slot_departure_capture"),
+            "first_replacement_capture": pending.get("first_replacement_capture")}
+
+
+def observe_resync(pending, observation, frame_id, timestamp, *, eligible):
+    """Establish a current readable state, not proof that the old gesture succeeded."""
+    if not eligible:
+        pending.pop("resync", None)
+        return False
+    state = (tuple(observation["hand"]), observation["elixir"])
+    previous = pending.get("resync")
+    if (previous and previous["state"] == state
+            and 0 < timestamp - previous["last_capture"] <= 1.):
+        previous["frames"] += 1
+        previous["last_capture"] = timestamp
+        previous["frame_ids"] = (previous["frame_ids"] + [frame_id])[-3:]
+    else:
+        previous = {"state": state, "frames": 1, "since": timestamp, "last_capture": timestamp,
+                    "frame_ids": [frame_id]}
+        pending["resync"] = previous
+    return previous["frames"] >= 3 and timestamp - previous["since"] >= .5
 
 
 def missing(pending):

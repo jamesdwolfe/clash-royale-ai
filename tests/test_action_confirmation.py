@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from royale.emulator import CONFIRMATION_TIMEOUT, Frame
+from royale.emulator import CONFIRMATION_RESYNC_AFTER, CONFIRMATION_TIMEOUT, Frame
 from royale.console_service import ConsoleService
 from test_autoplay import PERMISSION, ready
 
@@ -459,3 +459,123 @@ def test_gesture_transport_failure_retains_continuous_recovery(clock, failure):
     assert len(c.adapter.commands) == 1
     if failure == "timeout":
         process.kill.assert_called_once()
+
+
+def test_missed_spend_resyncs_without_confirming_or_replaying_the_old_action(clock):
+    c = dispatched(continuous=True)
+    session, decision = c.session_id, c.last_decision
+    memory = Mock(events=[])
+    c.perception = SimpleNamespace(memory=memory)
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    for _ in range(2):
+        observe(c, clock, REPLACED, elixir=8.)
+        c._autoplay_when_ready()
+        c.step()
+        assert c.pending and len(c.adapter.commands) == 1
+    observe(c, clock, REPLACED, elixir=8.)
+    assert c.pending is None and c.confirmed == 0 and c.session_id == session
+    assert decision["state"] == "unconfirmed"
+    assert not decision["confirmation"]["resource_seen"]
+    assert decision["recovery"]["source"] == "fresh_current_state"
+    assert not decision["recovery"]["action_confirmed"]
+    assert len(set(decision["recovery"]["frame_ids"])) == 3
+    memory.confirm_position.assert_not_called()
+    assert not c.history.own and c.status()["autoplay_active"]
+    c.model.decision = {"action_id": 2 + 4 * 576 + 20 * 18 + 7,
+                        "action": "knight [7, 20]", "card": "knight", "tile": [7, 20]}
+    c._autoplay_when_ready()
+    c.step()
+    assert c.armed and len(c.adapter.commands) == 2
+    assert c.last_decision["id"] != decision["id"]
+    assert c.pending["card_key"] == "knight"
+    assert c.adapter.commands[-1][1] == c.profile.slot_center(0)
+
+
+@pytest.mark.parametrize("ability", [False, True])
+def test_incomplete_cycle_or_cooldown_can_resync_after_recovery_grace(clock, ability):
+    c = dispatched(continuous=True, ability=ability)
+    decision, original = c.last_decision, list(c.pending["hand"])
+    if not ability:
+        observe(c, clock, ANIMATION, elixir=3.)
+        assert c.pending["resource_seen"]
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    for _ in range(3):
+        observe(c, clock, original, elixir=8.)
+    assert c.pending is None and not c.confirmed
+    assert decision["state"] == "unconfirmed" and c.status()["autoplay_active"]
+    assert len(c.adapter.commands) == 1  # Resynchronization itself never sends input.
+
+
+@pytest.mark.parametrize("interruption", ["hand", "elixir", "deck", "stale", "misaligned"])
+def test_resync_needs_consecutive_fresh_readable_state(clock, interruption):
+    c = dispatched(continuous=True)
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    for _ in range(2):
+        observe(c, clock, REPLACED)
+    assert c.pending["resync"]["frames"] == 2
+    if interruption == "hand":
+        observe(c, clock, ANIMATION)
+    elif interruption == "elixir":
+        observe(c, clock, REPLACED, elixir=None)
+    elif interruption == "deck":
+        c.observation["deck_mismatch"] = ["goblins"]
+        observe(c, clock, REPLACED)
+        c.observation.pop("deck_mismatch")
+    elif interruption == "stale":
+        clock[0] += 1.
+        c.confirm()
+    else:
+        c.observation["frame_id"] -= 1
+        c.confirm()
+    assert "resync" not in c.pending
+    for _ in range(2):
+        observe(c, clock, REPLACED)
+        assert c.pending and len(c.adapter.commands) == 1
+    observe(c, clock, REPLACED)
+    assert c.pending is None and c.confirmed == 0
+
+
+def test_resync_does_not_count_duplicate_frames_or_changing_resources(clock):
+    c = dispatched(continuous=True)
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    for _ in range(2):
+        observe(c, clock, REPLACED)
+    for _ in range(10):
+        c.confirm()
+    assert c.pending["resync"]["frames"] == 2
+    observe(c, clock, REPLACED, elixir=9.)
+    assert c.pending["resync"]["frames"] == 1
+    observe(c, clock, REPLACED, elixir=9.)
+    assert c.pending
+    observe(c, clock, REPLACED, elixir=9.)
+    assert c.pending is None and not c.confirmed
+
+
+def test_resync_waits_for_transport_completion_and_never_overrides_stop(clock):
+    c = dispatched(continuous=True)
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    c.gesture_process = object()
+    for _ in range(4):
+        observe(c, clock, REPLACED)
+    assert c.pending and "resync" not in c.pending
+    c.gesture_process = None
+    for _ in range(2):
+        observe(c, clock, REPLACED)
+    c.stop()
+    for _ in range(4):
+        observe(c, clock, REPLACED)
+        c._autoplay_when_ready()
+    assert c.autoplay_paused and not c.armed and not c.running
+    assert c.pending is None and len(c.adapter.commands) == 1 and not c.confirmed
+
+
+def test_resync_requires_a_stable_interval_not_just_three_fast_frames(clock):
+    c = dispatched(continuous=True)
+    clock[0] = c.pending["time"] + CONFIRMATION_RESYNC_AFTER
+    for _ in range(3):
+        clock[0] -= .20  # observe() adds .25, so these captures are only .05 apart.
+        observe(c, clock, REPLACED)
+    assert c.pending["resync"]["frames"] == 3
+    clock[0] += .5
+    observe(c, clock, REPLACED)
+    assert c.pending is None and not c.confirmed

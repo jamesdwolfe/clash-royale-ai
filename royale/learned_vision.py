@@ -166,8 +166,6 @@ def decode_units(probabilities, offsets, profile, threshold=.5):
             "health_fraction": None, "position_reference": "learned_foot",
             "position_uncertainty_tiles": .6, "source": "pinned_tile_detector",
         })
-        if len(result) >= 32:
-            break
     return result
 
 
@@ -281,7 +279,7 @@ class LearnedVision:
             return None
         return reading
 
-    def units(self, frame, profile, bars):
+    def units(self, frame, profile, bars=None):
         rgb = cv2.cvtColor(cv2.resize(frame, (368, 652)), cv2.COLOR_BGR2RGB)
         session = self.sessions["units_tiles"]
         _, height, width, _ = session.get_inputs()[0].shape
@@ -289,21 +287,7 @@ class LearnedVision:
             raise ValueError("Pinned detector input geometry changed")
         view = np.ascontiguousarray(rgb[33:513, 8:360][None])
         p, o = session.run(["tile_probs", "foot_offsets"], {"images": view})
-        entities = decode_units(p[0], o[0], profile)
-        used_bars = set()
-        for entity in entities:
-            px, py = profile.target(*entity["tile"])
-            candidates = [(np.hypot(px - b["bbox"][0] - b["bbox"][2] / 2,
-                                    py - b["bbox"][1]), i, b)
-                          for i, b in enumerate(bars) if i not in used_bars
-                          and b["team"] == entity["team"]
-                          and abs(px - b["bbox"][0] - b["bbox"][2] / 2) < 60 * profile.width / 900
-                          and 0 < py - b["bbox"][1] < 160 * profile.width / 900]
-            if candidates:
-                _, index, bar = min(candidates, key=lambda item: item[0])
-                used_bars.add(index)
-                entity["health_fraction"] = bar["health_fraction"]
-        return entities
+        return decode_units(p[0], o[0], profile)
 
 
 def main():

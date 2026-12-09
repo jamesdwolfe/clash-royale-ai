@@ -70,12 +70,37 @@ def _motion_ready(entity, point, velocity, observation):
     return False
 
 
-def spell_targets(entities, legal_tiles, *, delay, radius, minimum_targets=2, observation=None):
+def spell_forecast(observation, profile, card, target):
+    """Expose the same impact assumptions used by targeting for read-only inspection."""
+    base = base_card(card)
+    if base not in SPELL_RADII or target is None:
+        return None
+    delay = float(impact_delay(observation, profile, card, target))
+    if not math.isfinite(delay) or delay < 0:
+        return None
+    tile = int(target[1]) * 18 + int(target[0])
+    matches = spell_targets(observation.get("entities", []), [tile], delay=delay,
+                            radius=SPELL_RADII[base], minimum_targets=1, observation=observation)
+    return {"card": card, "target": list(target), "radius_tiles": SPELL_RADII[base],
+            "frame_to_impact_seconds": delay,
+            "hit_track_ids": [e.get("track_id") for _, cluster in matches for e in cluster],
+            "source": "constant_velocity_estimate", "damage_simulated": False,
+            "timing_source": "reviewed_override" if card in getattr(profile, "spell_delays", {})
+            or base in getattr(profile, "spell_delays", {}) else "approximate_default"}
+
+
+def spell_targets(entities, legal_tiles, *, delay, radius, minimum_targets=2, observation=None,
+                  all_aims=False, diagnostics=None):
     """Return legal spell aims ordered by impact coverage, then landing quality."""
     tiles = np.asarray(legal_tiles, dtype=int)
     horizons = np.asarray(delay, dtype=float)
+    audit = diagnostics if diagnostics is not None else {}
+    audit.update(legal_tiles=len(tiles), visible_enemies=0, tracked_targets=0,
+                 rejected_motion=0, rejected_geometry=0, uncertainty_exceeds_radius=0,
+                 maximum_hits=0, target_groups=0, minimum_targets=minimum_targets)
     if (not len(tiles) or horizons.shape not in ((), (len(tiles),))
             or not np.isfinite(horizons).all() or (horizons < 0).any()):
+        audit["reason"] = "no_legal_tiles_or_invalid_timing"
         return []
     horizons = np.broadcast_to(horizons, (len(tiles),))
     tracked, positions, velocities, uncertainty = [], [], [], []
@@ -83,23 +108,30 @@ def spell_targets(entities, legal_tiles, *, delay, radius, minimum_targets=2, ob
         if (not entity.get("visible") or entity.get("team") != "enemy"
                 or entity.get("confidence", 0) < .5):
             continue
+        audit["visible_enemies"] += 1
         try:
             point = np.asarray(entity.get("tile"), dtype=float)
             velocity = np.asarray(entity.get("velocity", [0., 0.]), dtype=float)
             error = float(entity.get("position_uncertainty_tiles", 0.))
         except (TypeError, ValueError):
+            audit["rejected_geometry"] += 1
             continue
         if (point.shape != (2,) or velocity.shape != (2,)
                 or not np.isfinite(point).all() or not np.isfinite(velocity).all()
                 or not math.isfinite(error) or error < 0):
+            audit["rejected_geometry"] += 1
             continue
         if observation is not None and not _motion_ready(entity, point, velocity, observation):
+            audit["rejected_motion"] += 1
             continue
+        audit["uncertainty_exceeds_radius"] += int(error > radius)
         tracked.append(entity)
         positions.append(point)
         velocities.append(velocity)
         uncertainty.append(error)
+    audit["tracked_targets"] = len(tracked)
     if len(tracked) < minimum_targets:
+        audit["reason"] = "insufficient_motion_ready_targets"
         return []
     aims = np.column_stack((tiles % 18, tiles // 18))
     predicted = np.clip(np.asarray(positions)[None, :, :]
@@ -109,6 +141,11 @@ def spell_targets(entities, legal_tiles, *, delay, radius, minimum_targets=2, ob
     # Count a hit only when the observed position error also fits inside the blast.
     distances += np.asarray(uncertainty)[None, :]
     covered = distances <= radius
+    audit["maximum_hits"] = int(covered.sum(axis=1).max())
+    audit["reason"] = "impact_coverage_found" if audit["maximum_hits"] >= minimum_targets else "no_impact_coverage"
+    if all_aims:
+        return [(tuple(map(int, aims[index])), [tracked[i] for i in np.flatnonzero(covered[index])])
+                for index in np.flatnonzero(covered.sum(axis=1) >= minimum_targets)]
     best = {}
     for index in np.flatnonzero(covered.sum(axis=1) >= minimum_targets):
         hits = tuple(np.flatnonzero(covered[index]))
@@ -117,5 +154,6 @@ def spell_targets(entities, legal_tiles, *, delay, radius, minimum_targets=2, ob
         if hits not in best or quality > best[hits][0]:
             best[hits] = (quality, index)
     ordered = sorted(best.items(), key=lambda item: item[1][0], reverse=True)
+    audit["target_groups"] = len(ordered)
     return [(tuple(map(int, aims[index])), [tracked[i] for i in hits])
             for hits, (_, index) in ordered]

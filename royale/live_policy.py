@@ -8,7 +8,8 @@ import torch
 from royale.cards import CARDS, CHAMPIONS, base_card, deployment_rule, play_details, validate_deck
 from royale.multideck_data import HISTORY, N_ACTIONS
 from royale.multideck_learning import choose, load_checkpoint
-from royale.spell_targeting import with_live_timing
+from royale.board_tracking import board_coverage
+from royale.spell_targeting import spell_forecast, with_live_timing
 from royale.vision import critical_ready
 
 
@@ -35,18 +36,20 @@ def _clock_tensor(observation):
     return torch.zeros((1, 1), dtype=torch.float32)
 
 
-def _history_tensors(observation, vocabulary):
-    cards = np.zeros((1, HISTORY), dtype=np.int64)
-    history = np.zeros((1, HISTORY, 7), dtype=np.float32)
-    positions = np.zeros((1, HISTORY), dtype=np.float32)
+def _history_tensors(observation, vocabulary, *, history_length=HISTORY, age_seconds=60.,
+                     strictly_before=False):
+    cards = np.zeros((1, history_length), dtype=np.int64)
+    history = np.zeros((1, history_length, 7), dtype=np.float32)
+    positions = np.zeros((1, history_length), dtype=np.float32)
     clock = observation.get("clock") or {}
     elapsed = float(clock["elapsed"]) if clock.get("valid") and clock.get("elapsed") is not None else None
     events = sorted((e for e in (observation.get("events") or [])
                      if elapsed is not None and math.isfinite(elapsed)
                      and isinstance(e.get("time"), (int, float)) and math.isfinite(e["time"])
-                     and 0 <= e["time"] <= elapsed and e.get("side") in ("own", "enemy")),
-                    key=lambda e: e["time"])[-HISTORY:]
-    for i, event in enumerate(events, HISTORY - len(events)):
+                     and 0 <= e["time"] <= elapsed and e.get("side") in ("own", "enemy")
+                     and (not strictly_before or e["time"] < elapsed)),
+                    key=lambda e: e["time"])[-history_length:]
+    for i, event in enumerate(events, history_length - len(events)):
         card = event.get("card")
         kind = event.get("kind")
         side = event.get("side")
@@ -62,7 +65,7 @@ def _history_tensors(observation, vocabulary):
         positions[0, i] = position_known
         age = 0.
         if elapsed is not None and event.get("time") is not None and math.isfinite(float(event["time"])):
-            age = max(0., min((elapsed - float(event["time"])) / 60, 1.0))
+            age = max(0., min((elapsed - float(event["time"])) / age_seconds, 1.0))
         history[0, i] = [
             1.0 if side == "own" else 0.0,
             age,
@@ -133,6 +136,7 @@ class AllDeckPreview:
     def __init__(self, reference):
         torch.set_num_threads(min(4, torch.get_num_threads()))
         self.network, self.metadata = load_checkpoint(reference, "cpu")
+        self.reference = reference
         self.vocabulary = self.metadata["vocabulary"]
         self.run_id = reference.split("/")[0]
         self.step = self.metadata["step"]
@@ -148,12 +152,36 @@ class AllDeckPreview:
         missing = set(profile.deck) - self.vocabulary.keys()
         if missing:
             raise ValueError("Cards absent from model vocabulary: " + ", ".join(sorted(missing)))
+        reference = getattr(profile, "placement_checkpoint", None)
+        if (getattr(profile, "placement_mode", "baseline") != "baseline"
+                and reference != getattr(self, "_placement_reference", None)):
+            from royale.placement_model import load_placement_predictor
+            self._placement_reference, self.placement_predictor = reference, None
+            self.placement_load_error = None
+            try:
+                predictor = load_placement_predictor(reference)
+                if getattr(predictor, "uses_replay_context", False):
+                    from royale import store
+                    from royale.multideck_learning import checkpoint_path
+                    if (self.metadata.get("schema") != "all-deck-causal-transformer-v1"
+                            or predictor.parent_reference != "all/" + self.reference
+                            or store.sha256(checkpoint_path(self.reference)) != predictor.parent_hash):
+                        raise ValueError("Placement specialist does not match the active replay checkpoint")
+                    self._replay_digest = predictor.parent_hash
+                self.placement_predictor = predictor
+            except (ValueError, OSError, RuntimeError, KeyError) as exc:
+                self.placement_load_error = str(exc)
 
     def inputs(self, profile, observation=None):
         self.validate_profile(profile)
         deck = sorted(profile.deck)
         observation = observation or {}
-        history = _history_tensors(observation, self.vocabulary)
+        metadata = getattr(self, "metadata", {})
+        config = metadata.get("config", {})
+        history = _history_tensors(
+            observation, self.vocabulary, history_length=config.get("history_length", HISTORY),
+            age_seconds=config.get("age_seconds", 60.),
+            strictly_before=metadata.get("schema") == "all-deck-causal-transformer-v1")
         return {
             "deck": torch.tensor([[self.vocabulary[c] for c in deck]], dtype=torch.long),
             "levels": torch.tensor([[profile.levels.get(c, 0) / 16 for c in deck]], dtype=torch.float32),
@@ -165,7 +193,16 @@ class AllDeckPreview:
 
     @torch.inference_mode()
     def action_scores(self, observation, profile):
-        log_prob, _ = self.network(self.inputs(profile, observation))
+        inputs = self.inputs(profile, observation)
+        self._placement_context = None
+        use_context = (getattr(profile, "placement_mode", "baseline") != "baseline"
+                       and getattr(getattr(self, "placement_predictor", None), "uses_replay_context", False))
+        log_prob, auxiliary = self.network(inputs, return_placement_context=True) if use_context else self.network(inputs)
+        if use_context:
+            self._placement_context = {"observation": observation, "parent_sha256": self._replay_digest,
+                                       "state": auxiliary["placement_state"],
+                                       "deck": auxiliary["placement_deck"],
+                                       "tile_logp": auxiliary["placement_tile_logp"]}
         mask = visible_mask(observation, profile)
         return conditional_scores(log_prob[0].cpu().numpy(), mask)
 
@@ -173,14 +210,29 @@ class AllDeckPreview:
         return self.decision_from_scores(self.action_scores(observation, profile), observation, profile)
 
     def decision_from_scores(self, scores, observation, profile):
+        from royale.placement_diagnostics import finish_trace, start_trace
         deck = sorted(profile.deck)
         mask = visible_mask(observation, profile)
+        placement_trace = start_trace(deck, scores, mask)
         selected = int(choose(torch.from_numpy(scores).unsqueeze(0))[0])
         assisted = profile.policy_strategy == "board_assisted"
+        placement_trace["selector"] = "board_assisted" if assisted else "replay"
+        timed_observation = with_live_timing(observation)
         tactical_candidates, reason = None, None
         if assisted:
             from royale.board_tactics import select
-            selected, reason, tactical_candidates = select(with_live_timing(observation), profile, mask, scores)
+            selected, reason, tactical_candidates = select(
+                timed_observation, profile, mask, scores, diagnostics=placement_trace)
+            if getattr(profile, "placement_mode", "baseline") != "baseline":
+                from royale.placement_model import reposition
+                context = getattr(self, "_placement_context", None)
+                context = ({**context, "observation": timed_observation}
+                           if context and context["observation"] is observation else None)
+                selected, placement_trace["ranker"] = reposition(
+                    getattr(self, "placement_predictor", None), timed_observation, profile,
+                    selected, mask, scores, placement_trace, replay_context=context)
+                if getattr(self, "placement_load_error", None):
+                    placement_trace["ranker"]["load_error"] = self.placement_load_error
         if selected == 1:
             ability = observation.get("ability") or {}
             card, tile = ability.get("card"), None
@@ -219,6 +271,10 @@ class AllDeckPreview:
             limitations.append("abilities require a calibrated button and verified active unit; no blind ability taps")
         if any(CARDS[c].form == "ev1" for c in deck):
             limitations.append("evolution deck slot is configured; active evolution cycle is not inferred")
+        coverage = observation.get("board_coverage") or board_coverage(observation)
+        finish_trace(placement_trace, card, tile, reason)
+        ranker_used = bool(placement_trace.get("ranker", {}).get("model_top_tiles"))
+        neural_board_used = ranker_used and placement_trace["ranker"].get("neural_board_features", False)
         return {
             "action_id": selected, "action": label(selected), "card": card,
             "tile": list(tile) if tile else None,
@@ -231,10 +287,21 @@ class AllDeckPreview:
             "policy": "trained replay policy + engineered board assistance" if assisted
             else "all-deck experimental preview",
             "board_assistance": assisted, "checkpoint_step": self.step,
+            "model_advice": placement_trace.get("model_advice"),
+            "tower_finish": next((c.get("tower_finish") for c in tactical_candidates or []
+                                  if c["action_id"] == selected), None),
+            "tower_finish_strategy": getattr(profile, "tower_finish_strategy", "reviewed"),
             "positioning_strategy": getattr(profile, "positioning_strategy", "legacy"),
+            "placement_mode": getattr(profile, "placement_mode", "baseline"),
             "tactical_strategy": getattr(profile, "tactical_strategy", "basic"),
             "tower_priority": getattr(profile, "tower_priority", False),
             "placement_safety": placement_safety, "rejected_action": rejected_action,
+            "placement_trace": placement_trace,
+            "board_input": {"consumer": "placement_ranker_and_tactics" if ranker_used else
+                            "engineered_tactics" if assisted else "not_used_by_replay_network",
+                            "neural_board_features": neural_board_used, "coverage": coverage,
+                            "placement_only": ranker_used},
+            "spell_forecast": spell_forecast(timed_observation, profile, card, tile) if card else None,
             "observation_schema": observation.get("schema", "visible-observation"),
             "execution_permitted": False,
         }

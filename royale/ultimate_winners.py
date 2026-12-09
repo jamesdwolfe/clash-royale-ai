@@ -1,4 +1,4 @@
-"""Prepare strictly Ultimate Champion winner trajectories from verified league metadata."""
+"""Prepare strict single-league winner trajectories from verified league metadata."""
 from __future__ import annotations
 
 import argparse
@@ -15,22 +15,30 @@ from royale.multideck_data import SOURCE_ORDER, dataset_dir, load_manifest, load
 from royale.sources import check_cancel
 
 PROCESSOR = "ultimate-champion-winners-v1"
+ROYAL_PROCESSOR = "royal-champion-winners-v1"
+LEAGUES = {2: ("Royal Champion", ROYAL_PROCESSOR, "royal-winners"),
+           3: ("Ultimate Champion", PROCESSOR, "ultimate-winners")}
 SPLITS = ("train", "validation", "test")
 
 
-def winner_perspectives(data):
+def winner_perspectives(data, quality_tier=3):
     """League is a collection label; outcome is interpreted from each actor's side."""
+    if type(quality_tier) is not int or quality_tier not in LEAGUES:
+        raise ValueError("Choose Royal or Ultimate Champion quality tier")
     quality = data.get("battle_quality")
     if quality is None or quality.shape != (len(data["decks"]),):
-        raise ValueError("Ultimate Champion selection requires battle quality metadata")
+        raise ValueError("Winner selection requires battle quality metadata")
     if not np.isin(data["outcomes"][data["outcome_known"]], [-1, 0, 1]).all():
         raise ValueError("Invalid known battle outcome")
-    eligible = ((quality == 3) & (data["sources"] == SOURCE_ORDER.index("il-1115"))
+    eligible = ((quality == quality_tier) & (data["sources"] == SOURCE_ORDER.index("il-1115"))
                 & data["outcome_known"])
     return eligible[:, None] & (data["outcomes"][:, None] * np.array([1, -1]) == 1)
 
 
-def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None):
+def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None, *, quality_tier=3):
+    if type(quality_tier) is not int or quality_tier not in LEAGUES:
+        raise ValueError("Choose Royal or Ultimate Champion quality tier")
+    league, processor, prefix = LEAGUES[quality_tier]
     parent = load_manifest(parent_id)
     quality = parent.get("demonstration_quality", {})
     if (quality.get("version") != "league-winner-v1"
@@ -38,7 +46,7 @@ def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None):
         raise ValueError("Choose a complete league-enriched broad corpus")
     parent_dir = dataset_dir(parent_id)
     parent_hash = store.sha256(parent_dir / "manifest.json")
-    directory = root() / "datasets" / store.identifier("ultimate-winners")
+    directory = root() / "datasets" / store.identifier(prefix)
     directory.mkdir(parents=True)
     counts, exclusions, source_counts = Counter(), Counter(), Counter()
     coverage, splits, parent_ids, selected_ids = {}, {}, {}, {}
@@ -59,10 +67,10 @@ def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None):
                     raise ValueError("Duplicate battle fingerprints in parent split")
                 parent_ids[split].update(fingerprints)
                 parent_hasher.update(b"".join(fingerprints))
-                selected = winner_perspectives(data)
+                selected = winner_perspectives(data, quality_tier)
                 counts["scanned_battles"] += len(fingerprints)
                 is_source = data["sources"] == SOURCE_ORDER.index("il-1115")
-                is_ultimate = is_source & (data["battle_quality"] == 3)
+                is_ultimate = is_source & (data["battle_quality"] == quality_tier)
                 exclusions["other_source"] += int((~is_source).sum())
                 exclusions["other_or_unknown_league"] += int((is_source & ~is_ultimate).sum())
                 exclusions["unknown_outcome"] += int((is_ultimate & ~data["outcome_known"]).sum())
@@ -124,30 +132,31 @@ def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None):
             card_coverage=dict(card_counts), rejections={},
             parent_dataset={"id": parent_id, "sha256": parent_hash, "splits_verified": True},
             selection={
-                "processor": PROCESSOR, "league": "Ultimate Champion", "quality_tier": 3,
+                "processor": processor, "league": league, "quality_tier": quality_tier,
                 "perspective_outcome": 1, "source": "il-1115", "coverage": coverage,
                 "excluded_battles": dict(exclusions),
-                "rule": "Exact tier 3 and a known win from the actor's perspective; no other leagues.",
+                "rule": f"Exact tier {quality_tier} and a known win from the actor's perspective; no other leagues.",
                 "opponent_events": "Retained as strictly earlier public history, never imitation targets.",
                 "split_policy": "Whole winning trajectories inherit their parent's battle split.",
             },
             demonstration_quality={
-                "version": PROCESSOR, "metadata_source": quality["metadata_source"],
-                "tiers": {"3": "Ultimate Champion"}, "coverage": coverage,
+                "version": processor, "metadata_source": quality["metadata_source"],
+                "tiers": {str(quality_tier): league}, "coverage": coverage,
                 "exact_ratings_available": False,
                 "inputs": "League and outcome are selection/evaluation metadata, never policy inputs.",
-                "retention": "Only winning perspectives of Ultimate Champion-labeled matches.",
+                "retention": f"Only winning perspectives of {league}-labeled matches.",
             },
         )
         result["quality"].update(
-            cohort="Winners of Ultimate Champion collection matches, not verified individual ratings.",
+            cohort=f"Winners of {league} collection matches, not verified individual ratings.",
             training="Winner-only behavior cloning; not evidence of live win rate or champion-level skill.",
             vocabulary="Parent token IDs retained for compatibility; card_coverage counts winning decks only.",
         )
         store.atomic_json(directory / "lineage-audit.json", {
             "status": "PASS", "parent": parent_id, "parent_manifest_sha256": parent_hash,
             "checks": ["all parent shard and quality sidecar hashes", "parent battle split hashes",
-                       "no duplicate or overlapping parent battles", "exact tier 3 and known winning side",
+                       "no duplicate or overlapping parent battles",
+                       f"exact tier {quality_tier} and known winning side",
                        "whole-perspective projection with remapped transitions",
                        "each child split is a subset of the corresponding parent split"],
             "counts": dict(counts),
@@ -162,9 +171,10 @@ def prepare_winners(parent_id, progress=lambda **kw: None, cancel=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parent", required=True, help="Completed league-enriched broad dataset ID")
+    parser.add_argument("--quality-tier", type=int, choices=(2, 3), default=3)
     args = parser.parse_args(argv)
     from royale.multideck import progress
-    result = prepare_winners(args.parent, progress)
+    result = prepare_winners(args.parent, progress, quality_tier=args.quality_tier)
     progress(stage="complete", dataset_id=result["id"], counts=result["counts"],
              coverage=result["selection"]["coverage"])
 
